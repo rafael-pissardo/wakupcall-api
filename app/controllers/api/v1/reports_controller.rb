@@ -3,6 +3,11 @@
 module Api
   module V1
     class ReportsController < BaseController
+      REPORTABLE_TYPES = {
+        "User" => User,
+        "WakeMessage" => WakeMessage
+      }.freeze
+
       def create
         reportable = find_reportable
         report = current_user.reports.build(
@@ -22,9 +27,10 @@ module Api
       def find_reportable
         type = params.require(:reportable_type)
         id = params.require(:reportable_id)
-        type.constantize.find(id)
-      rescue NameError
-        raise ActiveRecord::RecordNotFound
+        klass = REPORTABLE_TYPES[type]
+        raise ActiveRecord::RecordNotFound unless klass
+
+        klass.find(id)
       end
     end
   end
