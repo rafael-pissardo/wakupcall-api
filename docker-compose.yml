@@ -31,6 +31,7 @@ services:
       FACEBOOK_APP_SECRET: ${FACEBOOK_APP_SECRET:-}
       CORS_ORIGINS: "*"
       INSTAGRAM_LOGIN_ENABLED: "false"
+      AUTH_DEV_MODE: "true"
     ports:
       - "3000:3000"
     volumes:

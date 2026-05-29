@@ -12,7 +12,7 @@ module Auth
     end
 
     def call
-      profile = provider_class.new(@token).verify!
+      profile = verify_profile!
       user = LinkOrMergeIdentity.new(profile: profile, provider: @provider).call
       device = register_device(user) if @device_params.present?
       tokens = IssueTokens.new(user: user, user_device: device, request_meta: @request_meta).call
@@ -20,6 +20,14 @@ module Auth
     end
 
     private
+
+    def verify_profile!
+      if Auth::DevMode.enabled? && Auth::DevMode.dev_token?(@token)
+        return Providers::Dev.new(@token, provider: @provider).verify!
+      end
+
+      provider_class.new(@token).verify!
+    end
 
     def provider_class
       case @provider

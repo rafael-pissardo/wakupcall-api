@@ -87,6 +87,19 @@ See [`.env.example`](.env.example). Required for production:
 | `RAILS_MASTER_KEY` | Credentials decryption |
 | `AWS_*` | S3 storage in production |
 | `INSTAGRAM_LOGIN_ENABLED` | `false` by default (stub only) |
+| `AUTH_DEV_MODE` | `true` in local Docker only — see Dev auth below |
+
+### Dev auth (local / emulator)
+
+When `AUTH_DEV_MODE=true` (default in `docker-compose.yml`, **never** in production), the API accepts fixed tokens for testing without Google/Facebook:
+
+| Token | Endpoint | Test user |
+|-------|----------|-----------|
+| `dev-google-token` | `POST /auth/google` (`id_token`) | `dev.google@wakupcall.test` |
+| `dev-facebook-token` | `POST /auth/facebook` (`access_token`) | `dev.facebook@wakupcall.test` |
+| `dev-instagram-token` | `POST /auth/instagram` | `dev.instagram@wakupcall.test` |
+
+The WakupCall Android debug build sends these tokens from the login buttons. Production boot **fails** if `AUTH_DEV_MODE` is set while `RAILS_ENV=production`.
 
 ## API overview
 
@@ -164,7 +177,28 @@ All endpoints are under `/api/v1`.
 - Sensitive params are filtered from logs.
 - Rate limits via Rack::Attack on auth, uploads, and events.
 
+## CI/CD (GitHub Actions)
+
+| Workflow | Trigger | Jobs |
+|----------|---------|------|
+| [CI](.github/workflows/ci.yml) | PR + push `main` | RuboCop, Brakeman, RSpec (PostgreSQL) |
+| [Deploy](.github/workflows/deploy.yml) | push `main`, manual | Heroku deploy |
+
+### Secrets for deploy (repository settings)
+
+| Secret | Description |
+|--------|-------------|
+| `HEROKU_API_KEY` | Heroku account API key |
+| `HEROKU_APP_NAME` | App name (e.g. `wakupcall-api`) |
+| `HEROKU_EMAIL` | Heroku account email |
+
+Configure Heroku config vars (`JWT_SECRET`, `DATABASE_URL`, `AWS_*`, etc.) on the app before the first deploy.
+
+Optional: enable **branch protection** on `main` requiring the **CI** workflow to pass before merge.
+
 ## Heroku deployment
+
+Manual deploy (alternative to GitHub Actions):
 
 ```bash
 heroku create wakupcall-api

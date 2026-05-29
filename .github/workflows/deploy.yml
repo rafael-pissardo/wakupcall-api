@@ -1,0 +1,28 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy-api:
+    name: Deploy to Heroku
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://${{ secrets.HEROKU_APP_NAME }}.herokuapp.com
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: akhileshns/heroku-deploy@v3.14.0
+        with:
+          heroku_api_key: ${{ secrets.HEROKU_API_KEY }}
+          heroku_app_name: ${{ secrets.HEROKU_APP_NAME }}
+          heroku_email: ${{ secrets.HEROKU_EMAIL }}
+          usedocker: false
