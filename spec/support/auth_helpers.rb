@@ -1,0 +1,12 @@
+# frozen_string_literal: true
+
+module AuthHelpers
+  def auth_headers(user)
+    token = JwtService.encode(user)
+    { "Authorization" => "Bearer #{token}" }
+  end
+
+  def json_response
+    JSON.parse(response.body)
+  end
+end

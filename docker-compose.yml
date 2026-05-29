@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: wakupcall
+      POSTGRES_PASSWORD: wakupcall
+      POSTGRES_DB: wakupcall_api_development
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wakupcall"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: bash -c "bundle install && bundle exec rails db:prepare && bundle exec rails server -b 0.0.0.0 -p 3000"
+    environment:
+      DATABASE_URL: postgres://wakupcall:wakupcall@db:5432/wakupcall_api_development
+      TEST_DATABASE_URL: postgres://wakupcall:wakupcall@db:5432/wakupcall_api_test
+      RAILS_ENV: development
+      JWT_SECRET: development-jwt-secret-change-me
+      REFRESH_TOKEN_PEPPER: development-pepper
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      FACEBOOK_APP_ID: ${FACEBOOK_APP_ID:-}
+      FACEBOOK_APP_SECRET: ${FACEBOOK_APP_SECRET:-}
+      CORS_ORIGINS: "*"
+      INSTAGRAM_LOGIN_ENABLED: "false"
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/rails
+      - bundle_cache:/usr/local/bundle
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  bundle_cache:

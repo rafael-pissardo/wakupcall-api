@@ -1,0 +1,64 @@
+# frozen_string_literal: true
+
+Rails.application.routes.draw do
+  get "up" => "rails/health#show", as: :rails_health_check
+
+  namespace :api do
+    namespace :v1 do
+      get :health, to: "health#show"
+
+      scope :auth do
+        post :google, to: "auth#google"
+        post :facebook, to: "auth#facebook"
+        post :instagram, to: "auth#instagram"
+        post :refresh, to: "auth#refresh"
+        delete :logout, to: "auth#logout"
+      end
+
+      resource :me, only: %i[show update destroy], controller: "me"
+      resource :sync, only: :show, controller: "sync"
+
+      resources :devices, only: %i[index create update destroy]
+      resources :sessions, only: %i[index destroy]
+
+      resources :alarms do
+        member do
+          post :enable
+          post :disable
+        end
+
+        resources :messages, controller: "alarm_messages", only: %i[index create destroy]
+      end
+
+      resources :wake_messages, only: %i[index show create destroy] do
+        member do
+          post :audio, action: :upload_audio
+        end
+      end
+
+      resources :invitations, only: %i[index create] do
+        member do
+          post :accept
+          post :decline
+        end
+      end
+
+      resources :wake_delivery_requests, only: %i[index show create destroy] do
+        member do
+          post :accept
+          post :decline
+        end
+      end
+
+      resources :alarm_shares, only: %i[index create]
+      resources :app_events, only: :create
+      resources :blocked_users, only: %i[create destroy]
+      resources :reports, only: :create
+
+      resources :alarm_occurrences, only: :create
+      resources :alarm_occurrences, only: [] do
+        resources :acknowledgements, controller: "alarm_acknowledgements", only: :create
+      end
+    end
+  end
+end
