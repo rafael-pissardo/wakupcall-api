@@ -10,24 +10,17 @@ class DeliverPushNotificationJob < ApplicationJob
       return
     end
 
-    server_key = ENV["FCM_SERVER_KEY"]
-    if server_key.blank?
+    client = Fcm::Client.new
+    unless client.configured?
       Rails.logger.info("[DeliverPushNotificationJob] stub user=#{user_id} title=#{title} body=#{body} data=#{data}")
       return
     end
 
-    payload = {
-      registration_ids: devices.pluck(:push_token),
-      notification: { title: title, body: body },
-      data: data.stringify_keys
-    }
-
-    response = Faraday.post("https://fcm.googleapis.com/fcm/send") do |req|
-      req.headers["Authorization"] = "key=#{server_key}"
-      req.headers["Content-Type"] = "application/json"
-      req.body = payload.to_json
-    end
-
-    Rails.logger.info("[DeliverPushNotificationJob] fcm status=#{response.status} user=#{user_id}")
+    client.send_to_tokens(
+      tokens: devices.pluck(:push_token),
+      title: title,
+      body: body,
+      data: data
+    )
   end
 end

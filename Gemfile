@@ -18,6 +18,7 @@ gem "bcrypt"
 gem "rack-attack"
 gem "rack-cors"
 gem "faraday"
+gem "googleauth"
 gem "image_processing", "~> 2.0"
 gem "aws-sdk-s3", require: false
 
