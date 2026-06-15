@@ -177,36 +177,38 @@ All endpoints are under `/api/v1`.
 - Sensitive params are filtered from logs.
 - Rate limits via Rack::Attack on auth, uploads, and events.
 
-## CI/CD (GitHub Actions)
+## CI/CD
+
+### GitHub Actions
 
 | Workflow | Trigger | Jobs |
 |----------|---------|------|
 | [CI](.github/workflows/ci.yml) | PR + push `main` | RuboCop, Brakeman, RSpec (PostgreSQL) |
-| [Deploy](.github/workflows/deploy.yml) | push `main`, manual | Heroku deploy |
-
-### Secrets for deploy (repository settings)
-
-| Secret | Description |
-|--------|-------------|
-| `HEROKU_API_KEY` | Heroku account API key |
-| `HEROKU_APP_NAME` | App name (e.g. `wakupcall-api`) |
-| `HEROKU_EMAIL` | Heroku account email |
-
-Configure Heroku config vars (`JWT_SECRET`, `DATABASE_URL`, `AWS_*`, etc.) on the app before the first deploy.
 
 Optional: enable **branch protection** on `main` requiring the **CI** workflow to pass before merge.
 
-## Heroku deployment
+### Production (Railway)
 
-Manual deploy (alternative to GitHub Actions):
+Production runs on [Railway](https://railway.app) — **not** Heroku. The WakupCall Android release build points at:
+
+`https://web-production-bdc13.up.railway.app`
+
+| Service | Role | Start command |
+|---------|------|---------------|
+| **web** | HTTP API (Puma) | `bundle exec puma -C config/puma.rb` (see [`railway.toml`](railway.toml)) |
+| **worker** | SolidQueue jobs (push, audio metadata, etc.) | `bundle exec rake solid_queue:start` (see [`Procfile`](Procfile)) |
+| **Postgres** | Primary DB + Solid Queue/Cache/Cable DBs | — |
+
+Deploy is triggered by Railway’s GitHub integration on push to `main`. Migrations run via `preDeployCommand` in `railway.toml`:
 
 ```bash
-heroku create wakupcall-api
-heroku addons:create heroku-postgresql
-git push heroku main
+bundle exec rails db:prepare
+bundle exec rails db:migrate:queue db:migrate:cache db:migrate:cable
 ```
 
-The `Procfile` runs web + SolidQueue worker. `bin/release` runs migrations.
+Configure production env vars on Railway (same as [`.env.example`](.env.example)): `DATABASE_URL`, `JWT_SECRET`, `REFRESH_TOKEN_PEPPER`, `GOOGLE_CLIENT_ID`, `FCM_SERVICE_ACCOUNT_JSON`, `RAILS_MASTER_KEY`, etc. Never set `AUTH_DEV_MODE=true` in production.
+
+Attach a **volume** to the `web` service if using Active Storage on disk (`config.active_storage.service = :local`), or configure S3 via `AWS_*` for durable audio storage.
 
 ## Architecture
 
