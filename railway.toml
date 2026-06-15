@@ -1,0 +1,8 @@
+[build]
+builder = "NIXPACKS"
+
+[deploy]
+preDeployCommand = "bundle exec rails db:prepare"
+startCommand = "bundle exec puma -C config/puma.rb"
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 10
