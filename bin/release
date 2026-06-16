@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Active Storage on disk needs a writable tree (Railway/Nixpacks often ships storage/ as root-owned).
+mkdir -p storage tmp/storage
+chmod -R ugo+rwx storage tmp/storage 2>/dev/null || true
+
 # Primary + Solid Queue/Cache/Cable (same Postgres on Railway).
 bundle exec rails db:prepare
 bundle exec rails db:migrate:queue db:migrate:cache db:migrate:cable
