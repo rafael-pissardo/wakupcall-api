@@ -29,9 +29,9 @@ RSpec.describe Auth::Providers::Google do
         "sub" => "google-uid",
         "email" => "user@example.com",
         "name" => "User",
-        "picture" => "https://example.com/avatar.png",
+        "picture" => "https://example.com/avatar.png"
       }
-      allow(Google::Auth::IDTokens).to receive(:verify_oidc)
+      allow(::Google::Auth::IDTokens).to receive(:verify_oidc)
         .with("token", aud: [ "web-id.apps.googleusercontent.com" ])
         .and_return(payload)
 

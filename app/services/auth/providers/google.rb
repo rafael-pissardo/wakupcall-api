@@ -28,8 +28,8 @@ module Auth
         client_ids = allowed_client_ids
         raise Auth::Providers::Error, "GOOGLE_CLIENT_ID not configured" if client_ids.empty?
 
-        Google::Auth::IDTokens.verify_oidc(@id_token, aud: client_ids)
-      rescue Google::Auth::IDTokens::VerificationError => e
+        ::Google::Auth::IDTokens.verify_oidc(@id_token, aud: client_ids)
+      rescue ::Google::Auth::IDTokens::VerificationError => e
         raise Auth::Providers::Error, e.message
       end
 
