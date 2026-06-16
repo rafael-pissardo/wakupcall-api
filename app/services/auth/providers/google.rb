@@ -25,17 +25,29 @@ module Auth
       private
 
       def decode_token
-        client_id = ENV.fetch("GOOGLE_CLIENT_ID", nil)
-        raise Auth::Providers::Error, "GOOGLE_CLIENT_ID not configured" unless client_id
+        client_ids = allowed_client_ids
+        raise Auth::Providers::Error, "GOOGLE_CLIENT_ID not configured" if client_ids.empty?
 
         JWT.decode(@id_token, nil, true, algorithms: %w[RS256], jwks: jwks) do |header|
           jwks[header["kid"]]
         end.first.tap do |payload|
-          raise Auth::Providers::Error, "Invalid audience" unless payload["aud"] == client_id
+          raise Auth::Providers::Error, "Invalid audience" unless valid_audience?(payload, client_ids)
           raise Auth::Providers::Error, "Invalid issuer" unless %w[accounts.google.com https://accounts.google.com].include?(payload["iss"])
         end
       rescue JWT::DecodeError => e
         raise Auth::Providers::Error, e.message
+      end
+
+      def allowed_client_ids
+        ENV.fetch("GOOGLE_CLIENT_ID", "")
+          .split(",")
+          .map(&:strip)
+          .reject(&:empty?)
+      end
+
+      def valid_audience?(payload, client_ids)
+        audiences = Array(payload["aud"]).map(&:to_s)
+        audiences.intersect?(client_ids).any?
       end
 
       def jwks
