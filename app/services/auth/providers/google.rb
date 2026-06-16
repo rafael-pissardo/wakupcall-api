@@ -28,14 +28,38 @@ module Auth
         client_ids = allowed_client_ids
         raise Auth::Providers::Error, "GOOGLE_CLIENT_ID not configured" if client_ids.empty?
 
-        JWT.decode(@id_token, nil, true, algorithms: %w[RS256], jwks: jwks) do |header|
-          jwks[header["kid"]]
+        JWT.decode(@id_token, nil, true, algorithms: %w[RS256]) do |header|
+          lookup_jwk(header["kid"])
         end.first.tap do |payload|
           raise Auth::Providers::Error, "Invalid audience" unless valid_audience?(payload, client_ids)
           raise Auth::Providers::Error, "Invalid issuer" unless %w[accounts.google.com https://accounts.google.com].include?(payload["iss"])
         end
       rescue JWT::DecodeError => e
         raise Auth::Providers::Error, e.message
+      end
+
+      def lookup_jwk(kid)
+        key = jwks[kid]
+        return key if key
+
+        @jwks = nil
+        jwks[kid]
+      end
+
+      def jwks
+        @jwks ||= load_jwks
+      end
+
+      def load_jwks
+        response = Faraday.get(GOOGLE_CERTS_URL)
+        raise Auth::Providers::Error, "Failed to fetch Google certificates" unless response.success?
+
+        keys = JSON.parse(response.body)["keys"]
+        raise Auth::Providers::Error, "Failed to fetch Google certificates" if keys.blank?
+
+        keys.index_by { |k| k["kid"] }.transform_values do |key|
+          JWT::JWK.import(key).public_key
+        end
       end
 
       def allowed_client_ids
@@ -54,16 +78,6 @@ module Auth
         azp = payload["azp"].to_s
         ids << azp if azp.present?
         ids.uniq
-      end
-
-      def jwks
-        @jwks ||= begin
-          response = Faraday.get(GOOGLE_CERTS_URL)
-          keys = JSON.parse(response.body)["keys"]
-          keys.index_by { |k| k["kid"] }.transform_values do |key|
-            JWT::JWK.import(key).public_key
-          end
-        end
       end
     end
   end
