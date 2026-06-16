@@ -47,7 +47,7 @@ module Auth
 
       def valid_audience?(payload, client_ids)
         audiences = Array(payload["aud"]).map(&:to_s)
-        audiences.intersect?(client_ids).any?
+        audiences.intersect?(client_ids)
       end
 
       def jwks
