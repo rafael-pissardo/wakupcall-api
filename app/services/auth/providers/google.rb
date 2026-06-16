@@ -46,8 +46,14 @@ module Auth
       end
 
       def valid_audience?(payload, client_ids)
-        audiences = Array(payload["aud"]).map(&:to_s)
-        audiences.intersect?(client_ids)
+        token_client_ids(payload).intersect?(client_ids)
+      end
+
+      def token_client_ids(payload)
+        ids = Array(payload["aud"]).map(&:to_s)
+        azp = payload["azp"].to_s
+        ids << azp if azp.present?
+        ids.uniq
       end
 
       def jwks

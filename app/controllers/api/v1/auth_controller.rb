@@ -63,6 +63,7 @@ module Api
           user: UserSerializer.new(result.user).serializable_hash
         ), status: :created
       rescue Auth::Providers::Error => e
+        Rails.logger.warn("Social auth failed (#{provider}): #{e.message}")
         Api::ErrorRenderer.render(self, status: :unauthorized, code: "invalid_token", message: e.message)
       rescue ActiveRecord::RecordInvalid => e
         Api::ErrorRenderer.render_validation_errors(self, e.record)

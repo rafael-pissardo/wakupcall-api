@@ -26,6 +26,15 @@ RSpec.describe Auth::Providers::Google do
       expect(valid_audience?({ "aud" => "android-client.apps.googleusercontent.com" }, ids)).to be true
     end
 
+    it "accepts the authorized party client id" do
+      ids = [ "android-client.apps.googleusercontent.com" ]
+      payload = {
+        "aud" => "web-client.apps.googleusercontent.com",
+        "azp" => "android-client.apps.googleusercontent.com",
+      }
+      expect(valid_audience?(payload, ids)).to be true
+    end
+
     it "rejects unknown audiences" do
       ids = [ "web-client.apps.googleusercontent.com" ]
       expect(valid_audience?({ "aud" => "other-client.apps.googleusercontent.com" }, ids)).to be false
