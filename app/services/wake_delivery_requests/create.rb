@@ -2,13 +2,15 @@
 
 module WakeDeliveryRequests
   class Create
+    class RecipientNotFound < StandardError; end
+
     def initialize(sender:, params:)
       @sender = sender
       @params = params
     end
 
     def call
-      recipient = User.not_deleted.find(@params[:recipient_id])
+      recipient = resolve_recipient
       wake_message = @sender.wake_messages.find(@params[:wake_message_id])
 
       request = WakeDeliveryRequest.create!(
@@ -29,6 +31,22 @@ module WakeDeliveryRequests
       )
 
       request
+    end
+
+    private
+
+    def resolve_recipient
+      email = @params[:recipient_email].to_s.strip.downcase
+      if email.present?
+        recipient = User.not_deleted.find_by("lower(email) = ?", email)
+        raise RecipientNotFound, "Recipient not found" unless recipient
+
+        return recipient
+      end
+
+      raise ArgumentError, "recipient_email or recipient_id is required" if @params[:recipient_id].blank?
+
+      User.not_deleted.find(@params[:recipient_id])
     end
   end
 end

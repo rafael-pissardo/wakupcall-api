@@ -11,6 +11,10 @@ class WakeDeliveryRequestSerializer < ApplicationSerializer
     request.recipient_id
   end
 
+  attribute :recipient_name do |request|
+    request.recipient.name
+  end
+
   attribute :sender_name do |request|
     request.sender.name
   end

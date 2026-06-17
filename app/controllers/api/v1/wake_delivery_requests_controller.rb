@@ -21,6 +21,8 @@ module Api
         authorize WakeDeliveryRequest.new(sender: current_user), :create?
         request = WakeDeliveryRequests::Create.new(sender: current_user, params: delivery_params).call
         render json: WakeDeliveryRequestSerializer.new(request, params: { viewer: current_user }).serializable_hash, status: :created
+      rescue WakeDeliveryRequests::Create::RecipientNotFound => e
+        Api::ErrorRenderer.render(self, status: :not_found, code: "not_found", message: e.message)
       rescue ActiveRecord::RecordInvalid => e
         Api::ErrorRenderer.render_validation_errors(self, e.record)
       end
@@ -51,7 +53,7 @@ module Api
       private
 
       def delivery_params
-        params.permit(:recipient_id, :wake_message_id, :scheduled_at, :timezone, :recipient_alarm_id)
+        params.permit(:recipient_id, :recipient_email, :wake_message_id, :scheduled_at, :timezone, :recipient_alarm_id)
       end
     end
   end
