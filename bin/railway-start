@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+if [[ "${RAILWAY_SERVICE_NAME:-}" == "worker" ]]; then
+  exec bundle exec rake solid_queue:start
+else
+  exec bundle exec puma -C config/puma.rb
+fi

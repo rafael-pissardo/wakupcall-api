@@ -3,6 +3,6 @@ builder = "NIXPACKS"
 
 [deploy]
 preDeployCommand = "mkdir -p storage tmp/storage && chmod -R ugo+rwx storage tmp/storage && bundle exec rails db:prepare && bundle exec rails db:migrate:queue db:migrate:cache db:migrate:cable"
-startCommand = "bundle exec puma -C config/puma.rb"
+startCommand = "bin/railway-start"
 restartPolicyType = "ON_FAILURE"
 restartPolicyMaxRetries = 10

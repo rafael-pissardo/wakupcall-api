@@ -195,9 +195,17 @@ Production runs on [Railway](https://railway.app) — **not** Heroku. The WakupC
 
 | Service | Role | Start command |
 |---------|------|---------------|
-| **web** | HTTP API (Puma) | `bundle exec puma -C config/puma.rb` (see [`railway.toml`](railway.toml)) |
-| **worker** | SolidQueue jobs (push, audio metadata, etc.) | `bundle exec rake solid_queue:start` (see [`Procfile`](Procfile)) |
+| **web** | HTTP API (Puma) | `bin/railway-start` → Puma (see [`railway.toml`](railway.toml)) |
+| **worker** | Solid Queue (push, audio metadata, etc.) | `bin/railway-start` → `rake solid_queue:start` when `RAILWAY_SERVICE_NAME=worker` |
 | **Postgres** | Primary DB + Solid Queue/Cache/Cable DBs | — |
+
+Both services share the same repo and [`railway.toml`](railway.toml); [`bin/railway-start`](bin/railway-start) picks the process from `RAILWAY_SERVICE_NAME` (injected by Railway). Name the worker service **`worker`** exactly.
+
+If `solid_queue_ready_executions` keeps growing:
+
+1. Open **worker → Deployments → Logs** and confirm Solid Queue supervisor/workers boot (not Puma).
+2. Ensure **worker** has the same vars as **web**: `RAILS_ENV=production`, `RAILS_MASTER_KEY`, `DATABASE_URL=${{Postgres.DATABASE_URL}}`, etc.
+3. In Postgres: `SELECT name, last_heartbeat_at FROM solid_queue_processes ORDER BY last_heartbeat_at DESC;` — should show recent heartbeats from the worker.
 
 Deploy is triggered by Railway’s GitHub integration on push to `main`. Migrations run via `preDeployCommand` in `railway.toml`:
 
