@@ -23,6 +23,20 @@ module Api
         head :no_content
       end
 
+      def upload_avatar
+        authorize current_user, :upload_avatar?
+        user = Users::UploadAvatar.new(user: current_user, avatar: params.require(:avatar)).call
+        render json: UserSerializer.new(user).serializable_hash
+      rescue ActiveRecord::RecordInvalid => e
+        Api::ErrorRenderer.render_validation_errors(self, e.record)
+      end
+
+      def remove_avatar
+        authorize current_user, :remove_avatar?
+        user = Users::RemoveAvatar.new(user: current_user).call
+        render json: UserSerializer.new(user).serializable_hash
+      end
+
       private
 
       def me_params

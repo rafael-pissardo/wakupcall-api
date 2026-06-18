@@ -12,4 +12,12 @@ class UserPolicy < ApplicationPolicy
   def destroy?
     show?
   end
+
+  def upload_avatar?
+    show?
+  end
+
+  def remove_avatar?
+    show?
+  end
 end

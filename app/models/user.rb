@@ -1,7 +1,12 @@
 # frozen_string_literal: true
 
 class User < ApplicationRecord
+  ALLOWED_AVATAR_CONTENT_TYPES = %w[image/jpeg image/jpg].freeze
+  MAX_AVATAR_SIZE = 2.megabytes
+
   enum :status, { active: 0, suspended: 1, deleted: 2 }
+
+  has_one_attached :avatar
 
   has_many :auth_identities, dependent: :destroy
   has_many :sessions, dependent: :destroy
@@ -22,16 +27,39 @@ class User < ApplicationRecord
   validates :email, presence: true, uniqueness: { case_sensitive: false }
   validates :locale, presence: true
   validates :timezone, presence: true
+  validate :avatar_attachment_valid
 
   scope :not_deleted, -> { where.not(status: statuses[:deleted]) }
 
   def soft_delete!
+    avatar.purge if avatar.attached?
     update!(status: :deleted, name: nil, avatar_url: nil)
     sessions.update_all(revoked_at: Time.current)
+  end
+
+  def sync_avatar_url!
+    self.avatar_url = if avatar.attached?
+                        Rails.application.routes.url_helpers.rails_blob_url(avatar, only_path: false)
+                      end
+    save!
   end
 
   def blocked?(other_user)
     blocked_users.exists?(blocked_id: other_user.id) ||
       blocked_by_users.exists?(blocker_id: other_user.id)
+  end
+
+  private
+
+  def avatar_attachment_valid
+    return unless avatar.attached?
+
+    unless ALLOWED_AVATAR_CONTENT_TYPES.include?(avatar.blob.content_type)
+      errors.add(:avatar, "must be a JPEG image")
+    end
+
+    if avatar.blob.byte_size > MAX_AVATAR_SIZE
+      errors.add(:avatar, "must be smaller than 2 MB")
+    end
   end
 end

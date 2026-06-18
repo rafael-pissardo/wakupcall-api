@@ -15,7 +15,10 @@ Rails.application.routes.draw do
         delete :logout, to: "auth#logout"
       end
 
-      resource :me, only: %i[show update destroy], controller: "me"
+      resource :me, only: %i[show update destroy], controller: "me" do
+        post :avatar, action: :upload_avatar
+        delete :avatar, action: :remove_avatar
+      end
       resource :sync, only: :show, controller: "sync"
 
       resources :devices, only: %i[index create update destroy]

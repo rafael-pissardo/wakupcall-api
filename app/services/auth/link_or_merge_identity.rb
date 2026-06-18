@@ -17,9 +17,11 @@ module Auth
       user.assign_attributes(
         email: @profile.email,
         name: @profile.name || user.name,
-        avatar_url: @profile.avatar_url || user.avatar_url,
         status: :active
       )
+      unless user.avatar.attached?
+        user.avatar_url = @profile.avatar_url || user.avatar_url
+      end
       user.save!
 
       user.auth_identities.create!(
