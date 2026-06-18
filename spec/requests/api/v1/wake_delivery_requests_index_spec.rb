@@ -33,7 +33,7 @@ RSpec.describe "Wake delivery requests index", type: :request do
     body = JSON.parse(response.body)
     expect(body["data"].map { |row| row["id"] }).to eq([ newer.id, older.id ])
     expect(body["meta"]["total"]).to eq(2)
-    expect(body["meta"]["perPage"]).to eq(10)
+    expect(body["meta"]["per_page"]).to eq(10)
   end
 
   it "filters sent requests with pagination metadata" do
