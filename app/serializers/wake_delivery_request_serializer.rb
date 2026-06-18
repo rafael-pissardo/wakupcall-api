@@ -23,6 +23,10 @@ class WakeDeliveryRequestSerializer < ApplicationSerializer
     request.sender.avatar_url
   end
 
+  attribute :recipient_avatar_url do |request|
+    request.recipient.avatar_url
+  end
+
   attribute :preview_allowed do |request|
     audio_revealed?(request)
   end
