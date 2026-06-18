@@ -39,8 +39,8 @@ class User < ApplicationRecord
 
   def sync_avatar_url!
     self.avatar_url = if avatar.attached?
-                        Rails.application.routes.url_helpers.rails_blob_url(avatar, only_path: false)
-                      end
+      Rails.application.routes.url_helpers.rails_blob_url(avatar, only_path: false)
+    end
     save!
   end
 
