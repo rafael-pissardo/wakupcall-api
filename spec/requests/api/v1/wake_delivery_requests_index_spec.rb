@@ -7,16 +7,24 @@ RSpec.describe "Wake delivery requests index", type: :request do
   let(:recipient) { create(:user, email: "recipient@example.com", name: "Recipient") }
   let(:wake_message) { create(:wake_message, creator: sender) }
 
-  it "filters received requests and sorts by most recent first" do
-    older = create(
+  it "filters received requests and sorts pending first, then most recent" do
+    older_pending = create(
       :wake_delivery_request,
       sender: sender,
       recipient: recipient,
       wake_message: wake_message,
       scheduled_at: 2.days.from_now,
+      status: :pending
+    )
+    accepted = create(
+      :wake_delivery_request,
+      sender: sender,
+      recipient: recipient,
+      wake_message: wake_message,
+      scheduled_at: 4.days.from_now,
       status: :accepted
     )
-    newer = create(
+    newer_pending = create(
       :wake_delivery_request,
       sender: sender,
       recipient: recipient,
@@ -31,8 +39,8 @@ RSpec.describe "Wake delivery requests index", type: :request do
 
     expect(response).to have_http_status(:ok)
     body = JSON.parse(response.body)
-    expect(body["data"].map { |row| row["id"] }).to eq([ newer.id, older.id ])
-    expect(body["meta"]["total"]).to eq(2)
+    expect(body["data"].map { |row| row["id"] }).to eq([ newer_pending.id, older_pending.id, accepted.id ])
+    expect(body["meta"]["total"]).to eq(3)
     expect(body["meta"]["per_page"]).to eq(10)
   end
 

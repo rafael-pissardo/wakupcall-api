@@ -79,6 +79,9 @@ module Api
 
       def apply_sort(scope)
         direction = params[:direction]&.to_s == "asc" ? :asc : :desc
+        if params[:role]&.to_s == "received" && params[:status].blank?
+          scope = scope.order(Arel.sql("CASE WHEN wake_delivery_requests.status = 'pending' THEN 0 ELSE 1 END"))
+        end
         scope.order(scheduled_at: direction, id: direction)
       end
 
