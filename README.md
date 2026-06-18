@@ -176,6 +176,9 @@ All endpoints are under `/api/v1`.
 - Refresh tokens are stored as SHA-256 digests only.
 - Sensitive params are filtered from logs.
 - Rate limits via Rack::Attack on auth, uploads, and events.
+- **Production boot fails** if `JWT_SECRET` (≥32 chars) or `REFRESH_TOKEN_PEPPER` (≥16 chars) are missing or use development defaults.
+- **CORS** is disabled in production unless `CORS_ORIGINS` lists explicit origins (mobile apps use Bearer tokens and do not need CORS).
+- IDOR coverage: `spec/requests/api/v1/authorization_spec.rb`.
 
 ## CI/CD
 
