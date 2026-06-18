@@ -216,7 +216,13 @@ bundle exec rails db:migrate:queue db:migrate:cache db:migrate:cable
 
 Configure production env vars on Railway (same as [`.env.example`](.env.example)): `DATABASE_URL`, `JWT_SECRET`, `REFRESH_TOKEN_PEPPER`, `GOOGLE_CLIENT_ID`, `FCM_SERVICE_ACCOUNT_JSON`, `RAILS_MASTER_KEY`, etc. Never set `AUTH_DEV_MODE=true` in production.
 
-Attach a **volume** to the `web` service if using Active Storage on disk (`config.active_storage.service = :local`), or configure S3 via `AWS_*` for durable audio storage.
+For durable audio storage, use a **Railway Bucket** (recommended) or external S3:
+
+1. Create a Bucket on the project canvas (+ New → Bucket).
+2. On **web** and **worker** services → Variables → inject bucket credentials using the **AWS SDK** preset (sets `AWS_S3_BUCKET_NAME`, `AWS_ENDPOINT_URL`, etc.).
+3. Redeploy both services. Upload an audio file and confirm `ActiveStorage::AnalyzeJob` completes without `FileNotFoundError`.
+
+Alternatively, set `AWS_BUCKET` + `AWS_*` for standard AWS S3. Do not rely on disk (`:railway` / `:local`) when web and worker run in separate containers.
 
 ## Architecture
 

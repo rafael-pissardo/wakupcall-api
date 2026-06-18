@@ -18,8 +18,8 @@ Rails.application.configure do
   # Enable serving of images, stylesheets, and JavaScripts from an asset server.
   # config.asset_host = "http://assets.example.com"
 
-  # S3 when AWS_BUCKET is set; tmp/storage on Railway; otherwise local disk.
-  config.active_storage.service = if ENV["AWS_BUCKET"].present?
+  # S3 when bucket env is set (AWS_BUCKET or Railway AWS_S3_BUCKET_NAME); tmp/storage fallback on Railway.
+  config.active_storage.service = if ENV["AWS_BUCKET"].present? || ENV["AWS_S3_BUCKET_NAME"].present?
     :amazon
   elsif ENV["RAILWAY_ENVIRONMENT"].present?
     :railway
