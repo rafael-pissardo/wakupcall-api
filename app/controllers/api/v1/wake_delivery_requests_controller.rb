@@ -79,7 +79,7 @@ module Api
 
       def apply_sort(scope)
         direction = params[:direction]&.to_s == "asc" ? :asc : :desc
-        scope.order(scheduled_at: direction)
+        scope.order(scheduled_at: direction, id: direction)
       end
 
       def delivery_params
