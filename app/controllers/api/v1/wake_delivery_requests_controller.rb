@@ -4,7 +4,9 @@ module Api
   module V1
     class WakeDeliveryRequestsController < BaseController
       def index
-        requests, meta = paginate(policy_scope(WakeDeliveryRequest).order(scheduled_at: :asc))
+        scope = filtered_scope(policy_scope(WakeDeliveryRequest))
+        scope = apply_sort(scope)
+        requests, meta = paginate(scope)
         render json: {
           data: WakeDeliveryRequestSerializer.new(requests, params: { viewer: current_user }).serializable_hash,
           meta: meta
@@ -51,6 +53,34 @@ module Api
       end
 
       private
+
+      def filtered_scope(scope)
+        scope = apply_role_filter(scope)
+        apply_status_filter(scope)
+      end
+
+      def apply_role_filter(scope)
+        case params[:role]&.to_s
+        when "received"
+          scope.where(recipient_id: current_user.id)
+        when "sent"
+          scope.where(sender_id: current_user.id)
+        else
+          scope
+        end
+      end
+
+      def apply_status_filter(scope)
+        status = params[:status]&.to_s
+        return scope if status.blank?
+
+        scope.where(status: status)
+      end
+
+      def apply_sort(scope)
+        direction = params[:direction]&.to_s == "asc" ? :asc : :desc
+        scope.order(scheduled_at: direction)
+      end
 
       def delivery_params
         params.permit(:recipient_id, :recipient_email, :wake_message_id, :scheduled_at, :timezone, :recipient_alarm_id)
