@@ -8,7 +8,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rafael-pissardo/wakupcall-api/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/rafael-pissardo/wakupcall-api/ci.yml?label=CI&logo=github" alt="CI" /></a>
+  <a href="https://github.com/rafael-pissardo/wakupcall-api/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white" alt="CI" /></a>
+  <a href="https://railway.app"><img src="https://img.shields.io/badge/deploy-Railway-0B0D0E?logo=railway&logoColor=white" alt="Railway" /></a>
   <img src="https://img.shields.io/badge/Rails-8-D30001?logo=rubyonrails&logoColor=white" alt="Rails" />
   <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL" />
   <img src="https://img.shields.io/badge/API-%2Fapi%2Fv1-000000" alt="API v1" />
