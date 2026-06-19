@@ -190,6 +190,27 @@ All endpoints are under `/api/v1`.
 
 Optional: enable **branch protection** on `main` requiring the **CI** workflow to pass before merge.
 
+### Deploy to production
+
+Every push to `main` triggers a **Railway** deploy (web + worker). There is no semver tagging in this repo — **Android app releases** (`v*` tags and APK builds) live in [wakupcall-android](https://github.com/rafael-pissardo/wakupcall-android).
+
+Coordinate breaking API changes with a **major** Android release (`feat!:` / `BREAKING CHANGE:`) when client behavior must change.
+
+### Pull request conventions
+
+Use [Conventional Commits](https://www.conventionalcommits.org/) in PR titles (squash merge) so changes are easy to scan and align with the Android release workflow:
+
+| Prefix | Meaning | Android release impact |
+|--------|---------|--------------------------|
+| `fix:` | Bug fix | patch (`1.0.1`) when the Android repo ships |
+| `feat:` | Backward-compatible feature | minor (`1.1.0`) |
+| `feat!:` or `BREAKING CHANGE:` in body | Breaking change | major (`2.0.0`) — update mobile clients |
+| `chore:`, `docs:`, `test:`, `refactor:` | No user-facing release | no Android tag from that merge alone |
+
+Examples: `fix: reject expired refresh tokens`, `feat: add wake_delivery_requests filter`.
+
+The PR template (`.github/pull_request_template.md`) repeats these rules.
+
 ### Production (Railway)
 
 Production runs on [Railway](https://railway.app) — **not** Heroku. The WakupCall Android release build points at:
