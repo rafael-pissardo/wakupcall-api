@@ -1,37 +1,68 @@
-# WakupCall API
+<p align="center">
+  <strong>WakupCall API</strong><br/>
+  The backend for social alarms that wake you up with someone’s voice.
+</p>
 
-**WakupCall** is a social alarm backend that lets users wake up with personalized good morning audio messages from people they care about.
+<p align="center">
+  Rails 8 · PostgreSQL · JWT · sealed surprise audio · silent decline
+</p>
 
-This repository is a **Rails 8 API-only** application backed by PostgreSQL (UUID primary keys), designed for the WakupCall Android client and future clients.
+<p align="center">
+  <a href="https://github.com/rafael-pissardo/wakupcall-api/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/rafael-pissardo/wakupcall-api/ci.yml?label=CI&logo=github" alt="CI" /></a>
+  <img src="https://img.shields.io/badge/Rails-8-D30001?logo=rubyonrails&logoColor=white" alt="Rails" />
+  <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/API-%2Fapi%2Fv1-000000" alt="API v1" />
+</p>
 
-## Features
+<p align="center">
+  <a href="#-quick-start">Quick start</a> ·
+  <a href="https://github.com/rafael-pissardo/wakupcall-android">Android app</a> ·
+  <a href="#api-overview">Endpoints</a>
+</p>
 
-- Social authentication (Google, Facebook; Instagram stub behind feature flag)
-- JWT access tokens (15 min) + rotating opaque refresh tokens
-- Alarms with recurrence rules and wake message attachments
-- **Wake delivery requests** — schedule a surprise good morning for someone else with authorization flow
-- **Sealed audio** — recipients see sender name and scheduled time but no audio until the alarm fires
-- **Silent decline** — declining a delivery request does not notify the sender
-- Sync endpoint for offline-first mobile clients
-- Pundit authorization (404 on unauthorized resource access)
-- Active Storage for audio uploads (local dev, S3 in production)
-- SolidQueue background jobs
+---
 
-## Tech stack
+## How it works
 
-| Layer | Choice |
-|-------|--------|
-| Framework | Rails 8 API-only |
-| Database | PostgreSQL + pgcrypto UUIDs |
-| Auth | JWT + session refresh rotation |
-| Authorization | Pundit |
-| JSON | Alba |
-| Jobs | SolidQueue |
-| Tests | RSpec, FactoryBot, Shoulda Matchers, WebMock |
+1. **Sender** records a wake message and schedules a `WakeDeliveryRequest`
+2. **Recipient** gets a push with sender name and time — **no audio preview**
+3. **Accept** → API attaches **sealed** audio to their alarm; sync hides `audio_url` until `reveal_audio_at`
+4. **Decline** → silent for the sender; status becomes `declined`
 
-## Quick start (Docker)
+```mermaid
+sequenceDiagram
+  participant Sender
+  participant API
+  participant Recipient
+  Sender->>API: POST wake_delivery_requests
+  API->>Recipient: push (metadata only)
+  alt Accept
+    Recipient->>API: accept
+    API->>Recipient: sealed alarm at scheduled_at
+  else Decline
+    Recipient->>API: decline (silent)
+  end
+```
+
+---
+
+## Highlights
+
+| | |
+|---|---|
+| **Sealed audio** | Recipients see who and when — not the recording — until the alarm fires |
+| **Silent decline** | Declining never notifies the sender |
+| **Social auth** | Google & Facebook; Instagram stub behind feature flag |
+| **Offline sync** | `GET /sync` consolidated payload for mobile clients |
+| **Security-first** | Pundit + 404 on unauthorized access; refresh tokens hashed; Rack::Attack rate limits |
+
+---
+
+## Quick start
 
 ```bash
+git clone git@github.com:rafael-pissardo/wakupcall-api.git
+cd wakupcall-api
 cp .env.example .env
 docker compose up --build
 ```
@@ -45,11 +76,13 @@ bundle exec rails db:prepare
 bundle exec rails server -b 0.0.0.0 -p 3000
 ```
 
-API base URL: `http://localhost:3000/api/v1`
+| | |
+|---|---|
+| Base URL | `http://localhost:3000/api/v1` |
+| Health | `GET /api/v1/health` |
 
-Health check: `GET /api/v1/health`
-
-## Local development (without Docker)
+<details>
+<summary><strong>Local setup without Docker</strong></summary>
 
 Requirements: Ruby 3.3+, PostgreSQL 16+
 
@@ -60,38 +93,25 @@ bundle exec rails db:create db:migrate
 bundle exec rails server
 ```
 
-Run tests:
+Tests:
 
 ```bash
 bundle exec rspec
 ```
 
-Run background worker:
+Background worker:
 
 ```bash
 bundle exec rake solid_queue:start
 ```
 
-## Environment variables
+</details>
 
-See [`.env.example`](.env.example). Required for production:
+---
 
-| Variable | Purpose |
-|----------|---------|
-| `DATABASE_URL` | PostgreSQL connection |
-| `JWT_SECRET` | Signs access tokens |
-| `REFRESH_TOKEN_PEPPER` | HMAC pepper for refresh token digests |
-| `GOOGLE_CLIENT_ID` | Google ID token validation |
-| `FACEBOOK_APP_ID` / `FACEBOOK_APP_SECRET` | Facebook token validation |
-| `CORS_ORIGINS` | Comma-separated allowed origins |
-| `RAILS_MASTER_KEY` | Credentials decryption |
-| `AWS_*` | S3 storage in production |
-| `INSTAGRAM_LOGIN_ENABLED` | `false` by default (stub only) |
-| `AUTH_DEV_MODE` | `true` in local Docker only — see Dev auth below |
+## Dev auth (emulator / local)
 
-### Dev auth (local / emulator)
-
-When `AUTH_DEV_MODE=true` (default in `docker-compose.yml`, **never** in production), the API accepts fixed tokens for testing without Google/Facebook:
+When `AUTH_DEV_MODE=true` (default in `docker-compose.yml`, **never** in production), the API accepts fixed tokens — no real Google/Facebook needed:
 
 | Token | Endpoint | Test user |
 |-------|----------|-----------|
@@ -99,11 +119,13 @@ When `AUTH_DEV_MODE=true` (default in `docker-compose.yml`, **never** in product
 | `dev-facebook-token` | `POST /auth/facebook` (`access_token`) | `dev.facebook@wakupcall.test` |
 | `dev-instagram-token` | `POST /auth/instagram` | `dev.instagram@wakupcall.test` |
 
-The WakupCall Android debug build sends these tokens from the login buttons. Production boot **fails** if `AUTH_DEV_MODE` is set while `RAILS_ENV=production`.
+The WakupCall Android debug build sends these from the login buttons. Production boot **fails** if `AUTH_DEV_MODE` is set while `RAILS_ENV=production`.
+
+---
 
 ## API overview
 
-All endpoints are under `/api/v1`.
+All endpoints under `/api/v1`.
 
 ### Authentication
 
@@ -162,93 +184,54 @@ All endpoints are under `/api/v1`.
 | POST/DELETE | `/blocked_users` | Block/unblock users |
 | POST | `/reports` | Report content/users |
 
-## Wake delivery request flow
+---
 
-1. **Sender** records a wake message and creates a `WakeDeliveryRequest` with `scheduled_at` and `recipient_id`.
-2. **Recipient** receives a push notification with sender name and time — **no audio preview**.
-3. **Accept** — API creates/updates recipient alarm with a **sealed** `AlarmMessage`; sync omits `audio_url` until `reveal_audio_at`.
-4. **Decline** — status becomes `declined`; **no notification** is sent to the sender.
+<details>
+<summary><strong>Environment variables</strong></summary>
 
-## Security notes
+See [`.env.example`](.env.example). Required for production:
 
-- Unauthorized access to another user's resources returns **404** (not 403).
-- `raw_profile` from social providers is stored but **never serialized**.
-- Refresh tokens are stored as SHA-256 digests only.
-- Sensitive params are filtered from logs.
-- Rate limits via Rack::Attack on auth, uploads, and events.
-- **Production boot fails** if `JWT_SECRET` (≥32 chars) or `REFRESH_TOKEN_PEPPER` (≥16 chars) are missing or use development defaults.
-- **CORS** is disabled in production unless `CORS_ORIGINS` lists explicit origins (mobile apps use Bearer tokens and do not need CORS).
-- IDOR coverage: `spec/requests/api/v1/authorization_spec.rb`.
+| Variable | Purpose |
+|----------|---------|
+| `DATABASE_URL` | PostgreSQL connection |
+| `JWT_SECRET` | Signs access tokens |
+| `REFRESH_TOKEN_PEPPER` | HMAC pepper for refresh token digests |
+| `GOOGLE_CLIENT_ID` | Google ID token validation |
+| `FACEBOOK_APP_ID` / `FACEBOOK_APP_SECRET` | Facebook token validation |
+| `CORS_ORIGINS` | Comma-separated allowed origins |
+| `RAILS_MASTER_KEY` | Credentials decryption |
+| `AWS_*` | S3 storage in production |
+| `INSTAGRAM_LOGIN_ENABLED` | `false` by default (stub only) |
+| `AUTH_DEV_MODE` | `true` in local Docker only |
 
-## CI/CD
+</details>
 
-### GitHub Actions
+<details>
+<summary><strong>Security</strong></summary>
 
-| Workflow | Trigger | Jobs |
-|----------|---------|------|
-| [CI](.github/workflows/ci.yml) | PR + push `main` | RuboCop, Brakeman, RSpec (PostgreSQL) |
+- Unauthorized access to another user's resources returns **404** (not 403)
+- `raw_profile` from social providers is stored but **never serialized**
+- Refresh tokens stored as SHA-256 digests only
+- Sensitive params filtered from logs
+- Rate limits via Rack::Attack on auth, uploads, and events
+- **Production boot fails** if `JWT_SECRET` (≥32 chars) or `REFRESH_TOKEN_PEPPER` (≥16 chars) are missing or use development defaults
+- **CORS** disabled in production unless `CORS_ORIGINS` lists explicit origins (mobile apps use Bearer tokens and do not need CORS)
+- IDOR coverage: `spec/requests/api/v1/authorization_spec.rb`
 
-Optional: enable **branch protection** on `main` requiring the **CI** workflow to pass before merge.
+</details>
 
-### Deploy to production
+<details>
+<summary><strong>Tech stack & architecture</strong></summary>
 
-Every push to `main` triggers a **Railway** deploy (web + worker). There is no semver tagging in this repo — **Android app releases** (`v*` tags and APK builds) live in [wakupcall-android](https://github.com/rafael-pissardo/wakupcall-android).
-
-Coordinate breaking API changes with a **major** Android release (`feat!:` / `BREAKING CHANGE:`) when client behavior must change.
-
-### Pull request conventions
-
-Use [Conventional Commits](https://www.conventionalcommits.org/) in PR titles (squash merge) so changes are easy to scan and align with the Android release workflow:
-
-| Prefix | Meaning | Android release impact |
-|--------|---------|--------------------------|
-| `fix:` | Bug fix | patch (`1.0.1`) when the Android repo ships |
-| `feat:` | Backward-compatible feature | minor (`1.1.0`) |
-| `feat!:` or `BREAKING CHANGE:` in body | Breaking change | major (`2.0.0`) — update mobile clients |
-| `chore:`, `docs:`, `test:`, `refactor:` | No user-facing release | no Android tag from that merge alone |
-
-Examples: `fix: reject expired refresh tokens`, `feat: add wake_delivery_requests filter`.
-
-The PR template (`.github/pull_request_template.md`) repeats these rules.
-
-### Production (Railway)
-
-Production runs on [Railway](https://railway.app) — **not** Heroku. The WakupCall Android release build points at:
-
-`https://web-production-bdc13.up.railway.app`
-
-| Service | Role | Start command |
-|---------|------|---------------|
-| **web** | HTTP API (Puma) | `bin/railway-start` → Puma (see [`railway.toml`](railway.toml)) |
-| **worker** | Solid Queue (push, audio metadata, etc.) | `bin/railway-start` → `rake solid_queue:start` when `RAILWAY_SERVICE_NAME=worker` |
-| **Postgres** | Primary DB + Solid Queue/Cache/Cable DBs | — |
-
-Both services share the same repo and [`railway.toml`](railway.toml); [`bin/railway-start`](bin/railway-start) picks the process from `RAILWAY_SERVICE_NAME` (injected by Railway). Name the worker service **`worker`** exactly.
-
-If `solid_queue_ready_executions` keeps growing:
-
-1. Open **worker → Deployments → Logs** and confirm Solid Queue supervisor/workers boot (not Puma).
-2. Ensure **worker** has the same vars as **web**: `RAILS_ENV=production`, `RAILS_MASTER_KEY`, `DATABASE_URL=${{Postgres.DATABASE_URL}}`, etc.
-3. In Postgres: `SELECT name, last_heartbeat_at FROM solid_queue_processes ORDER BY last_heartbeat_at DESC;` — should show recent heartbeats from the worker.
-
-Deploy is triggered by Railway’s GitHub integration on push to `main`. Migrations run via `preDeployCommand` in `railway.toml`:
-
-```bash
-bundle exec rails db:prepare
-bundle exec rails db:migrate:queue db:migrate:cache db:migrate:cable
-```
-
-Configure production env vars on Railway (same as [`.env.example`](.env.example)): `DATABASE_URL`, `JWT_SECRET`, `REFRESH_TOKEN_PEPPER`, `GOOGLE_CLIENT_ID`, `FCM_SERVICE_ACCOUNT_JSON`, `RAILS_MASTER_KEY`, etc. Never set `AUTH_DEV_MODE=true` in production.
-
-For durable audio storage, use a **Railway Bucket** (recommended) or external S3:
-
-1. Create a Bucket on the project canvas (+ New → Bucket).
-2. On **web** and **worker** services → Variables → inject bucket credentials using the **AWS SDK** preset (sets `AWS_S3_BUCKET_NAME`, `AWS_ENDPOINT_URL`, etc.).
-3. Redeploy both services. Upload an audio file and confirm `ActiveStorage::AnalyzeJob` completes without `FileNotFoundError`.
-
-Alternatively, set `AWS_BUCKET` + `AWS_*` for standard AWS S3. Do not rely on disk (`:railway` / `:local`) when web and worker run in separate containers.
-
-## Architecture
+| Layer | Choice |
+|-------|--------|
+| Framework | Rails 8 API-only |
+| Database | PostgreSQL + pgcrypto UUIDs |
+| Auth | JWT + session refresh rotation |
+| Authorization | Pundit |
+| JSON | Alba |
+| Jobs | SolidQueue |
+| Tests | RSpec, FactoryBot, Shoulda Matchers, WebMock |
 
 ```
 app/
@@ -259,9 +242,78 @@ app/
 └── jobs/                 # Audio metadata, session purge, push stub
 ```
 
-## Instagram login
+**Instagram login:** not available in the MVP. The endpoint exists for future Meta integration and returns a documented error when `INSTAGRAM_LOGIN_ENABLED=false`.
 
-Consumer Instagram login is **not available** in the MVP. The endpoint exists for future Meta integration and returns a documented error when `INSTAGRAM_LOGIN_ENABLED=false`.
+</details>
+
+---
+
+## CI/CD
+
+| Workflow | Trigger | Jobs |
+|----------|---------|------|
+| [CI](.github/workflows/ci.yml) | PR + push to `main` | RuboCop, Brakeman, RSpec (PostgreSQL) |
+
+Every push to `main` deploys to **Railway** (web + worker). Semver tags and APK builds live in [wakupcall-android](https://github.com/rafael-pissardo/wakupcall-android).
+
+Coordinate breaking API changes with a **major** Android release (`feat!:` / `BREAKING CHANGE:`) when client behavior must change.
+
+### Pull request conventions
+
+Use [Conventional Commits](https://www.conventionalcommits.org/) in PR titles (squash merge):
+
+| Prefix | Meaning | Android release impact |
+|--------|---------|------------------------|
+| `fix:` | Bug fix | patch when the Android repo ships |
+| `feat:` | Backward-compatible feature | minor |
+| `feat!:` or `BREAKING CHANGE:` in body | Breaking change | major — update mobile clients |
+| `chore:`, `docs:`, `test:`, `refactor:` | No user-facing release | no Android tag from that merge alone |
+
+Examples: `fix: reject expired refresh tokens`, `feat: add wake_delivery_requests filter`.
+
+The [PR template](.github/pull_request_template.md) repeats these rules.
+
+<details>
+<summary><strong>Production (Railway)</strong></summary>
+
+Production runs on [Railway](https://railway.app). The WakupCall Android release build points at:
+
+`https://web-production-bdc13.up.railway.app`
+
+| Service | Role | Start command |
+|---------|------|---------------|
+| **web** | HTTP API (Puma) | `bin/railway-start` → Puma (see [`railway.toml`](railway.toml)) |
+| **worker** | Solid Queue (push, audio metadata, etc.) | `bin/railway-start` → `rake solid_queue:start` when `RAILWAY_SERVICE_NAME=worker` |
+| **Postgres** | Primary DB + Solid Queue/Cache/Cable DBs | — |
+
+Both services share [`railway.toml`](railway.toml); [`bin/railway-start`](bin/railway-start) picks the process from `RAILWAY_SERVICE_NAME`. Name the worker service **`worker`** exactly.
+
+If `solid_queue_ready_executions` keeps growing:
+
+1. **worker → Deployments → Logs** — confirm Solid Queue boots (not Puma)
+2. **worker** must share vars with **web**: `RAILS_ENV=production`, `RAILS_MASTER_KEY`, `DATABASE_URL=${{Postgres.DATABASE_URL}}`, etc.
+3. Postgres: `SELECT name, last_heartbeat_at FROM solid_queue_processes ORDER BY last_heartbeat_at DESC;`
+
+Deploy triggers on push to `main`. Migrations via `preDeployCommand` in `railway.toml`:
+
+```bash
+bundle exec rails db:prepare
+bundle exec rails db:migrate:queue db:migrate:cache db:migrate:cable
+```
+
+Configure production vars from [`.env.example`](.env.example). Never set `AUTH_DEV_MODE=true` in production.
+
+**Audio storage:** use a **Railway Bucket** (recommended) or external S3 — inject AWS SDK preset on web + worker, redeploy, confirm `ActiveStorage::AnalyzeJob` succeeds. Do not rely on local disk when web and worker run in separate containers.
+
+</details>
+
+---
+
+## Related
+
+- Android client: [wakupcall-android](https://github.com/rafael-pissardo/wakupcall-android)
+
+---
 
 ## License
 
