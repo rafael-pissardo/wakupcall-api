@@ -7,7 +7,7 @@ RSpec.describe "Api::V1::Users lookup", type: :request do
   let!(:recipient) { create(:user, email: "friend@example.com", name: "Friend", timezone: "Europe/Lisbon") }
 
   describe "GET /api/v1/users/lookup" do
-    it "returns the matching user with timezone" do
+    it "returns a minimal profile without email" do
       get "/api/v1/users/lookup",
           params: { email: recipient.email },
           headers: auth_headers(viewer)
@@ -15,7 +15,7 @@ RSpec.describe "Api::V1::Users lookup", type: :request do
       expect(response).to have_http_status(:ok)
       body = json_response
       expect(body["id"]).to eq(recipient.id)
-      expect(body["email"]).to eq(recipient.email)
+      expect(body).not_to have_key("email")
       expect(body["name"]).to eq("Friend")
       expect(body["timezone"]).to eq("Europe/Lisbon")
     end
@@ -29,8 +29,18 @@ RSpec.describe "Api::V1::Users lookup", type: :request do
       expect(json_response.dig("errors", 0, "code")).to eq("not_found")
     end
 
-    it "returns not found when users are blocked" do
+    it "returns not found when viewer blocked recipient" do
       create(:blocked_user, blocker: viewer, blocked: recipient)
+
+      get "/api/v1/users/lookup",
+          params: { email: recipient.email },
+          headers: auth_headers(viewer)
+
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "returns not found when recipient blocked viewer" do
+      create(:blocked_user, blocker: recipient, blocked: viewer)
 
       get "/api/v1/users/lookup",
           params: { email: recipient.email },

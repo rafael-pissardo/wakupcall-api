@@ -11,6 +11,8 @@ module Auth
     end
 
     def call
+      Auth::SessionUserEligibility.ensure!(@user)
+
       refresh_token = SecureRandom.urlsafe_base64(32)
       session = Session.create!(
         user: @user,

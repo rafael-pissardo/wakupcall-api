@@ -6,7 +6,7 @@ module Api
       def lookup
         authorize User, :lookup?
         user = Users::LookupByEmail.new(viewer: current_user, email: params.require(:email)).call
-        render json: UserSerializer.new(user).serializable_hash
+        render json: UserLookupSerializer.new(user).serializable_hash
       rescue Users::LookupByEmail::NotFound => e
         Api::ErrorRenderer.render(self, status: :not_found, code: "not_found", message: e.message)
       rescue ActionController::ParameterMissing

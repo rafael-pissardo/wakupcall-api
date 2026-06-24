@@ -33,4 +33,12 @@ RSpec.describe Users::LookupByEmail do
       described_class.new(viewer: viewer, email: recipient.email).call
     end.to raise_error(Users::LookupByEmail::NotFound)
   end
+
+  it "raises when the recipient blocked the viewer" do
+    create(:blocked_user, blocker: recipient, blocked: viewer)
+
+    expect do
+      described_class.new(viewer: viewer, email: recipient.email).call
+    end.to raise_error(Users::LookupByEmail::NotFound)
+  end
 end

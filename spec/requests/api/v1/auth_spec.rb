@@ -42,6 +42,17 @@ RSpec.describe "Api::V1::Auth", type: :request do
       expect(json_response["accessToken"]).to be_present
       expect(json_response["refreshToken"]).not_to eq(refresh_token)
     end
+
+    it "rejects refresh for suspended users" do
+      user = create(:user, status: :suspended)
+      refresh_token = SecureRandom.urlsafe_base64(32)
+      create(:session, user: user, refresh_token_digest: TokenDigester.digest(refresh_token))
+
+      post "/api/v1/auth/refresh", params: { refresh_token: refresh_token }
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(json_response.dig("errors", 0, "code")).to eq("invalid_refresh_token")
+    end
   end
 
   describe "POST /api/v1/auth/instagram" do

@@ -44,6 +44,7 @@ RSpec.describe "Api::V1::Auth dev mode", type: :request do
       post "/api/v1/auth/google", params: { id_token: "dev-google-token" }
 
       expect(response).to have_http_status(:unauthorized)
+      expect(json_response.dig("errors", 0, "message")).to eq("Invalid credentials")
     end
   end
 end

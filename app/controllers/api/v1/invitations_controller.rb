@@ -17,22 +17,31 @@ module Api
       end
 
       def accept
-        invitation = Invitation.find(params[:id])
+        invitation = find_scoped_invitation!
         authorize invitation, :accept?
         Invitations::Accept.new(user: current_user, invitation: invitation, token: params.require(:token)).call
         render json: InvitationSerializer.new(invitation.reload).serializable_hash
-      rescue ArgumentError => e
-        Api::ErrorRenderer.render(self, status: :unprocessable_entity, code: "invalid_invitation", message: e.message)
+      rescue Invitations::Accept::InvalidToken
+        Api::ErrorRenderer.render(
+          self,
+          status: :unprocessable_entity,
+          code: "invalid_invitation",
+          message: "Invalid token"
+        )
       end
 
       def decline
-        invitation = Invitation.find(params[:id])
+        invitation = find_scoped_invitation!
         authorize invitation, :decline?
         invitation.update!(status: :declined)
         head :no_content
       end
 
       private
+
+      def find_scoped_invitation!
+        policy_scope(Invitation).find(params[:id])
+      end
 
       def invitation_params
         params.permit(:recipient_email, :message)

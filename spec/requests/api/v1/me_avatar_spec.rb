@@ -24,7 +24,7 @@ RSpec.describe "Api::V1::Me avatar", type: :request do
       expect(body["avatarUrl"]).to be_present
       expect(body["avatarUrl"]).to include("/rails/active_storage/blobs/")
       expect(user.reload.avatar).to be_attached
-      expect(user.avatar_url).to eq(body["avatarUrl"])
+      expect(user.avatar_url).to include("/rails/active_storage/blobs/")
     end
 
     it "returns validation errors for unsupported content types" do

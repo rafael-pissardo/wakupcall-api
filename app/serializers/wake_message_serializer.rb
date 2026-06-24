@@ -30,10 +30,6 @@ class WakeMessageSerializer < ApplicationSerializer
   end
 
   def audio_url_for(message)
-    return nil unless message.audio.attached?
-
-    Rails.application.routes.url_helpers.rails_blob_url(message.audio, only_path: false)
-  rescue StandardError
-    nil
+    Storage::BlobUrl.for(message.audio)
   end
 end

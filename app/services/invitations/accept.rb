@@ -2,6 +2,8 @@
 
 module Invitations
   class Accept
+    class InvalidToken < StandardError; end
+
     def initialize(user:, invitation:, token:)
       @user = user
       @invitation = invitation
@@ -9,12 +11,16 @@ module Invitations
     end
 
     def call
-      raise ArgumentError, "Invalid token" unless TokenDigester.digest(@token) == @invitation.token_digest
-      raise ArgumentError, "Email mismatch" unless @user.email.downcase == @invitation.recipient_email.downcase
-      raise ArgumentError, "Invitation expired" if @invitation.expired?
+      raise InvalidToken unless token_matches?
 
       @invitation.update!(status: :accepted, recipient: @user)
       @invitation
+    end
+
+    private
+
+    def token_matches?
+      TokenDigester.digest(@token) == @invitation.token_digest
     end
   end
 end

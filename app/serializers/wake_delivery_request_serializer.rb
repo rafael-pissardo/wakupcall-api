@@ -36,11 +36,7 @@ class WakeDeliveryRequestSerializer < ApplicationSerializer
     next nil unless params[:viewer]&.id == request.recipient_id
 
     message = request.wake_message
-    next nil unless message.audio.attached?
-
-    Rails.application.routes.url_helpers.rails_blob_url(message.audio, only_path: false)
-  rescue StandardError
-    nil
+    Storage::BlobUrl.for(message.audio)
   end
 
   attribute :wake_message_id do |request|

@@ -18,12 +18,16 @@ module Auth
       session = Session.active.find_by(refresh_token_digest: digest)
       raise InvalidRefreshToken, "Invalid refresh token" unless session
 
+      Auth::SessionUserEligibility.ensure!(session.user)
+
       session.revoke!
       IssueTokens.new(
         user: session.user,
         user_device: session.user_device,
         request_meta: @request_meta
       ).call
+    rescue Auth::SessionUserEligibility::IneligibleUser
+      raise InvalidRefreshToken, "Invalid refresh token"
     end
   end
 end
