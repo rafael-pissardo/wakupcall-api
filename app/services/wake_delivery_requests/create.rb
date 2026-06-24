@@ -36,17 +36,16 @@ module WakeDeliveryRequests
     private
 
     def resolve_recipient
-      email = @params[:recipient_email].to_s.strip.downcase
+      email = @params[:recipient_email].to_s.strip
       if email.present?
-        recipient = User.not_deleted.find_by("lower(email) = ?", email)
-        raise RecipientNotFound, "Recipient not found" unless recipient
-
-        return recipient
+        return Users::LookupByEmail.new(viewer: @sender, email: email).call
       end
 
       raise ArgumentError, "recipient_email or recipient_id is required" if @params[:recipient_id].blank?
 
       User.not_deleted.find(@params[:recipient_id])
+    rescue Users::LookupByEmail::NotFound
+      raise RecipientNotFound, "Recipient not found"
     end
   end
 end

@@ -20,4 +20,8 @@ class UserPolicy < ApplicationPolicy
   def remove_avatar?
     show?
   end
+
+  def lookup?
+    user.present?
+  end
 end

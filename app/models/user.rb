@@ -27,6 +27,7 @@ class User < ApplicationRecord
   validates :email, presence: true, uniqueness: { case_sensitive: false }
   validates :locale, presence: true
   validates :timezone, presence: true
+  validate :timezone_must_be_valid
   validate :avatar_attachment_valid
 
   scope :not_deleted, -> { where.not(status: statuses[:deleted]) }
@@ -50,6 +51,14 @@ class User < ApplicationRecord
   end
 
   private
+
+  def timezone_must_be_valid
+    return if timezone.blank?
+
+    TZInfo::Timezone.get(timezone)
+  rescue TZInfo::InvalidTimezoneIdentifier
+    errors.add(:timezone, "must be a valid IANA timezone")
+  end
 
   def avatar_attachment_valid
     return unless avatar.attached?
