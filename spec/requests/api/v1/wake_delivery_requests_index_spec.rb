@@ -64,6 +64,27 @@ RSpec.describe "Wake delivery requests index", type: :request do
     expect(body["meta"]["total"]).to eq(1)
   end
 
+  it "does not expose sent deliveries to the sender under received role" do
+    delivery = create(
+      :wake_delivery_request,
+      sender: sender,
+      recipient: recipient,
+      wake_message: wake_message,
+      scheduled_at: 2.days.from_now,
+      status: :pending
+    )
+
+    get "/api/v1/wake_delivery_requests",
+        params: { role: "received", status: "pending", direction: "desc", per_page: 10 },
+        headers: auth_headers(sender)
+
+    expect(response).to have_http_status(:ok)
+    body = JSON.parse(response.body)
+    expect(body["data"].map { |row| row["id"] }).to eq([])
+    expect(body["meta"]["total"]).to eq(0)
+    expect(body["data"].map { |row| row["id"] }).not_to include(delivery.id)
+  end
+
   it "filters pending received requests" do
     pending = create(
       :wake_delivery_request,

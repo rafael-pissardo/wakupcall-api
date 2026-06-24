@@ -150,6 +150,28 @@ RSpec.describe "Api::V1 authorization (IDOR)", type: :request do
       expect(alarm_titles).not_to include("Other alarm")
       expect(message_titles).not_to include("Other message")
     end
+
+    it "does not include another user's delivery requests in sync" do
+      own_message = create(:wake_message, creator: user)
+      sent = create(
+        :wake_delivery_request,
+        sender: user,
+        recipient: create(:user),
+        wake_message: own_message,
+      )
+      create(
+        :wake_delivery_request,
+        sender: other,
+        recipient: create(:user),
+        wake_message: create(:wake_message, creator: other),
+      )
+
+      get "/api/v1/sync", headers: auth_headers(user)
+
+      expect(response).to have_http_status(:ok)
+      ids = json_response.fetch("wakeDeliveryRequests").map { |row| row["id"] }
+      expect(ids).to eq([ sent.id ])
+    end
   end
 
   describe "devices" do
