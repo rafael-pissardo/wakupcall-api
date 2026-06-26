@@ -24,4 +24,8 @@ class UserPolicy < ApplicationPolicy
   def lookup?
     user.present?
   end
+
+  def search?
+    user.present?
+  end
 end

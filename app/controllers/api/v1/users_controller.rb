@@ -18,6 +18,24 @@ module Api
           field: "email"
         )
       end
+
+      def search
+        authorize User, :search?
+        users = Users::Search.new(
+          viewer: current_user,
+          query: params.require(:q),
+          limit: params[:limit]
+        ).call
+        render json: { data: UserLookupSerializer.new(users).serializable_hash }
+      rescue ActionController::ParameterMissing
+        Api::ErrorRenderer.render(
+          self,
+          status: :unprocessable_entity,
+          code: "invalid_request",
+          message: "q is required",
+          field: "q"
+        )
+      end
     end
   end
 end

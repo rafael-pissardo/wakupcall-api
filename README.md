@@ -149,9 +149,10 @@ All endpoints under `/api/v1`. JSON keys are **camelCase** in responses; request
 
 | Method | Path | Description |
 |--------|------|-------------|
-| GET/PATCH/DELETE | `/me` | Profile read/update/soft-delete |
+| GET/PATCH/DELETE | `/me` | Profile read/update/soft-delete (`username` on PATCH) |
 | POST/DELETE | `/me/avatar` | Upload/remove profile photo (JPEG, ≤2 MB) |
 | GET | `/users/lookup?email=` | Resolve recipient by email (minimal profile, no email in response) |
+| GET | `/users/search?q=&limit=` | Search users by `@username` prefix (minimal profile list) |
 | GET/POST/PATCH/DELETE | `/devices` | Push device registration |
 | GET/DELETE | `/sessions` | List/revoke active sessions |
 
@@ -173,7 +174,7 @@ All endpoints under `/api/v1`. JSON keys are **camelCase** in responses; request
 | GET/POST | `/invitations` | Invite by email |
 | POST | `/invitations/:id/accept` | Accept with token (recipient only) |
 | POST | `/invitations/:id/decline` | Decline invitation |
-| GET/POST/DELETE | `/wake_delivery_requests` | Schedule surprise delivery |
+| GET/POST/DELETE | `/wake_delivery_requests` | Schedule surprise delivery (`recipientId` or `recipientEmail`) |
 | POST | `/wake_delivery_requests/:id/accept` | Recipient accepts (sealed audio) |
 | POST | `/wake_delivery_requests/:id/decline` | Silent decline |
 | GET/POST | `/alarm_shares` | Share alarm with sender |

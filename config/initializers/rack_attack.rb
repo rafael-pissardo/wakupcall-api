@@ -11,6 +11,12 @@ class Rack::Attack
     end
   end
 
+  throttle("search/user", limit: 30, period: 1.minute) do |req|
+    if req.path == "/api/v1/users/search" && req.get?
+      RackAttack::ClientIdentity.from(req)
+    end
+  end
+
   throttle("uploads/user", limit: 20, period: 1.hour) do |req|
     next unless req.post?
 

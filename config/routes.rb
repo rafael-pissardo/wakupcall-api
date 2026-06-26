@@ -20,6 +20,7 @@ Rails.application.routes.draw do
         delete :avatar, action: :remove_avatar
       end
       get "users/lookup", to: "users#lookup"
+      get "users/search", to: "users#search"
       resource :sync, only: :show, controller: "sync"
 
       resources :devices, only: %i[index create update destroy]

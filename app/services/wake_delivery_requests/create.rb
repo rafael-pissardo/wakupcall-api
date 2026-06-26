@@ -41,11 +41,22 @@ module WakeDeliveryRequests
         return Users::LookupByEmail.new(viewer: @sender, email: email).call
       end
 
-      raise ArgumentError, "recipient_email or recipient_id is required" if @params[:recipient_id].blank?
+      if @params[:recipient_id].present?
+        return find_recipient_by_id(@params[:recipient_id])
+      end
 
-      User.not_deleted.find(@params[:recipient_id])
+      raise ArgumentError, "recipient_email or recipient_id is required"
     rescue Users::LookupByEmail::NotFound
       raise RecipientNotFound, "Recipient not found"
+    end
+
+    def find_recipient_by_id(recipient_id)
+      user = User.not_deleted.find_by(id: recipient_id)
+      raise RecipientNotFound, "Recipient not found" unless user
+      raise RecipientNotFound, "Recipient not found" if @sender.blocked?(user)
+      raise ArgumentError, "Cannot send to yourself" if user.id == @sender.id
+
+      user
     end
   end
 end

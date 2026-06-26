@@ -25,6 +25,8 @@ module Api
         render json: WakeDeliveryRequestSerializer.new(request, params: { viewer: current_user }).serializable_hash, status: :created
       rescue WakeDeliveryRequests::Create::RecipientNotFound => e
         Api::ErrorRenderer.render(self, status: :not_found, code: "not_found", message: e.message)
+      rescue ArgumentError => e
+        Api::ErrorRenderer.render(self, status: :unprocessable_entity, code: "invalid_request", message: e.message)
       rescue ActiveRecord::RecordInvalid => e
         Api::ErrorRenderer.render_validation_errors(self, e.record)
       end

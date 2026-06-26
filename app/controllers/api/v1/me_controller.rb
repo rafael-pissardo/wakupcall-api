@@ -40,7 +40,7 @@ module Api
       private
 
       def me_params
-        params.permit(:name, :locale, :timezone)
+        params.permit(:name, :username, :locale, :timezone)
       end
     end
   end

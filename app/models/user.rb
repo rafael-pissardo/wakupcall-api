@@ -3,6 +3,7 @@
 class User < ApplicationRecord
   ALLOWED_AVATAR_CONTENT_TYPES = %w[image/jpeg image/jpg].freeze
   MAX_AVATAR_SIZE = 2.megabytes
+  USERNAME_FORMAT = /\A[a-z0-9_]{3,20}\z/
 
   enum :status, { active: 0, suspended: 1, deleted: 2 }
 
@@ -27,14 +28,21 @@ class User < ApplicationRecord
   validates :email, presence: true, uniqueness: { case_sensitive: false }
   validates :locale, presence: true
   validates :timezone, presence: true
+  validates :username,
+            allow_nil: true,
+            length: { in: 3..20 },
+            uniqueness: { case_sensitive: false },
+            format: { with: USERNAME_FORMAT }
   validate :timezone_must_be_valid
   validate :avatar_attachment_valid
+
+  before_validation :normalize_username, if: -> { username.present? }
 
   scope :not_deleted, -> { where.not(status: statuses[:deleted]) }
 
   def soft_delete!
     avatar.purge if avatar.attached?
-    update!(status: :deleted, name: nil, avatar_url: nil)
+    update!(status: :deleted, name: nil, username: nil, avatar_url: nil)
     sessions.update_all(revoked_at: Time.current)
   end
 
@@ -51,6 +59,10 @@ class User < ApplicationRecord
   end
 
   private
+
+  def normalize_username
+    self.username = username.strip.downcase
+  end
 
   def timezone_must_be_valid
     return if timezone.blank?

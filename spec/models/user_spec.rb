@@ -7,6 +7,10 @@ RSpec.describe User, type: :model do
 
   it { is_expected.to validate_presence_of(:email) }
   it { is_expected.to validate_uniqueness_of(:email).case_insensitive }
+  it { is_expected.to validate_uniqueness_of(:username).case_insensitive.allow_nil }
+  it { is_expected.to allow_value("maria_123").for(:username) }
+  it { is_expected.not_to allow_value("ab").for(:username) }
+  it { is_expected.not_to allow_value("bad-handle").for(:username) }
   it { is_expected.to define_enum_for(:status).with_values(active: 0, suspended: 1, deleted: 2) }
 
   it "soft deletes and revokes sessions" do

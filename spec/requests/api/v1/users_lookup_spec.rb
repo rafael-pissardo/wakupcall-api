@@ -4,7 +4,9 @@ require "rails_helper"
 
 RSpec.describe "Api::V1::Users lookup", type: :request do
   let(:viewer) { create(:user, email: "viewer@example.com") }
-  let!(:recipient) { create(:user, email: "friend@example.com", name: "Friend", timezone: "Europe/Lisbon") }
+  let!(:recipient) do
+    create(:user, email: "friend@example.com", name: "Friend", timezone: "Europe/Lisbon", username: "friend")
+  end
 
   describe "GET /api/v1/users/lookup" do
     it "returns a minimal profile without email" do
@@ -17,6 +19,7 @@ RSpec.describe "Api::V1::Users lookup", type: :request do
       expect(body["id"]).to eq(recipient.id)
       expect(body).not_to have_key("email")
       expect(body["name"]).to eq("Friend")
+      expect(body["username"]).to eq("friend")
       expect(body["timezone"]).to eq("Europe/Lisbon")
     end
 
