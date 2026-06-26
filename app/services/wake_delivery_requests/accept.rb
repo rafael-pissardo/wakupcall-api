@@ -21,10 +21,21 @@ module WakeDeliveryRequests
       )
 
       @request.update!(status: :accepted, recipient_alarm: alarm)
+      notify_sender
       @request
     end
 
     private
+
+    def notify_sender
+      recipient_name = @recipient.name.presence || "Someone"
+      DeliverPushNotificationJob.perform_later(
+        user_id: @request.sender_id,
+        title: "Surprise accepted",
+        body: "#{recipient_name} accepted your wake-up surprise",
+        data: { type: "wake_delivery_accepted", request_id: @request.id }
+      )
+    end
 
     def create_alarm
       scheduled = @request.scheduled_at.in_time_zone(@request.timezone)
