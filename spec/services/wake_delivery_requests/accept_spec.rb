@@ -6,8 +6,8 @@ RSpec.describe WakeDeliveryRequests::Accept do
   include ActiveJob::TestHelper
 
   it "notifies the sender when the recipient accepts" do
-    sender = create(:user, name: "Alice")
-    recipient = create(:user, name: "Bob")
+    sender = create(:user, name: "Alice", email: "wd-accept-sender@example.com", username: "wd_accept_sender")
+    recipient = create(:user, name: "Bob", email: "wd-accept-recipient@example.com", username: "wd_accept_recip")
     wake_message = create(:wake_message, creator: sender)
     request = create(
       :wake_delivery_request,

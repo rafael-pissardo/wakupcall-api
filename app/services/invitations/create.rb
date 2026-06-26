@@ -16,7 +16,23 @@ module Invitations
         expires_at: 7.days.from_now,
         status: :pending
       )
+      notify_recipient_if_registered(invitation)
       [ invitation, token ]
+    end
+
+    private
+
+    def notify_recipient_if_registered(invitation)
+      user = User.not_deleted.find_by("lower(email) = ?", invitation.recipient_email)
+      return unless user
+
+      sender_name = @sender.name.presence || "Someone"
+      DeliverPushNotificationJob.perform_later(
+        user_id: user.id,
+        title: "You're invited to WakupCall",
+        body: "#{sender_name} invited you to connect on WakupCall",
+        data: { type: "invitation_received", invitation_id: invitation.id }
+      )
     end
   end
 end

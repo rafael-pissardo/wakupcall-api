@@ -10,4 +10,8 @@ class InvitationSerializer < ApplicationSerializer
   attribute :recipient_id do |invitation|
     invitation.recipient_id
   end
+
+  attribute :sender_name do |invitation|
+    invitation.sender.name
+  end
 end

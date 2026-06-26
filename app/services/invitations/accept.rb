@@ -14,10 +14,21 @@ module Invitations
       raise InvalidToken unless token_matches?
 
       @invitation.update!(status: :accepted, recipient: @user)
+      notify_sender
       @invitation
     end
 
     private
+
+    def notify_sender
+      recipient_name = @user.name.presence || "Someone"
+      DeliverPushNotificationJob.perform_later(
+        user_id: @invitation.sender_id,
+        title: "Invitation accepted",
+        body: "#{recipient_name} joined WakupCall through your invite",
+        data: { type: "invitation_accepted", invitation_id: @invitation.id }
+      )
+    end
 
     def token_matches?
       TokenDigester.digest(@token) == @invitation.token_digest

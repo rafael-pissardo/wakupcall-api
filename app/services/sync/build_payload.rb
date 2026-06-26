@@ -14,6 +14,7 @@ module Sync
         alarms: serialize_alarms,
         wake_messages: serialize_wake_messages,
         wake_delivery_requests: serialize_delivery_requests,
+        invitations: serialize_invitations,
         permissions: serialize_permissions
       }
     end
@@ -43,6 +44,15 @@ module Sync
       requests = WakeDeliveryRequest.where(recipient: @user).or(WakeDeliveryRequest.where(sender: @user))
       requests = requests.where("wake_delivery_requests.updated_at >= ?", @updated_since) if @updated_since.present?
       requests.map { |r| WakeDeliveryRequestSerializer.new(r, params: { viewer: @user }).serializable_hash }
+    end
+
+    def serialize_invitations
+      invitations = Invitation
+        .where(sender_id: @user.id)
+        .or(Invitation.where(recipient_id: @user.id))
+        .or(Invitation.where(recipient_id: nil).where("lower(recipient_email) = ?", @user.email.downcase))
+      invitations = invitations.where("invitations.updated_at >= ?", @updated_since) if @updated_since.present?
+      invitations.map { |invitation| InvitationSerializer.new(invitation).serializable_hash }
     end
 
     def serialize_permissions
