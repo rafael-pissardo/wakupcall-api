@@ -1,0 +1,23 @@
+<p>Hi,</p>
+
+<p>
+  <strong><%= @sender.name.presence || "Someone" %></strong>
+  invited you to join WakupCall — wake each other up with voice surprises.
+</p>
+
+<% if @message.present? %>
+  <p><em><%= @message %></em></p>
+<% end %>
+
+<p>
+  <a href="<%= @web_url %>">Accept invitation</a>
+</p>
+
+<p>
+  Or open this link in the WakupCall app:<br>
+  <%= @app_url %>
+</p>
+
+<p>This invitation expires on <%= l(@invitation.expires_at, format: :long) %>.</p>
+
+<p>— WakupCall</p>

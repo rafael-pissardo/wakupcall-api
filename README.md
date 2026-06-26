@@ -220,6 +220,19 @@ See [`.env.example`](.env.example).
 | `AWS_*` / `AWS_S3_*` | S3 or Railway Bucket for audio & avatars |
 | `FCM_SERVICE_ACCOUNT_JSON` | Firebase Cloud Messaging (HTTP v1) |
 
+### Email (invitations)
+
+| Variable | Purpose |
+|----------|---------|
+| `MAILER_FROM` | Verified sender address (e.g. `hello@wakupcall.app`) |
+| `SMTP_PASSWORD` | Resend API key (`re_...`) or SMTP password |
+| `MAILER_DEFAULT_HOST` | Host used in mailer URLs (Railway web hostname) |
+| `INVITE_LINK_BASE_URL` | Public HTTPS base for invite links in email (defaults to `MAILER_DEFAULT_HOST`) |
+| `SMTP_ADDRESS` | Defaults to `smtp.resend.com` |
+| `SMTP_USERNAME` | Defaults to `resend` |
+
+Recommended provider on **Railway**: [Resend](https://resend.com) — no native email on Railway; Resend offers SMTP, good deliverability, and a free tier (100 emails/day). Verify your domain in Resend, then set the variables above on both **web** and **worker** services.
+
 ### Optional / environment-specific
 
 | Variable | Purpose |

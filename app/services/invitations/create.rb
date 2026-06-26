@@ -17,10 +17,19 @@ module Invitations
         status: :pending
       )
       notify_recipient_if_registered(invitation)
+      deliver_invitation_email(invitation, token)
       [ invitation, token ]
     end
 
     private
+
+    def deliver_invitation_email(invitation, token)
+      DeliverInvitationEmailJob.perform_later(
+        invitation_id: invitation.id,
+        token: token,
+        to: invitation.recipient_email
+      )
+    end
 
     def notify_recipient_if_registered(invitation)
       user = User.not_deleted.find_by("lower(email) = ?", invitation.recipient_email)

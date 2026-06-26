@@ -2,6 +2,7 @@
 
 Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
+  get "invite/:id", to: "invites#show", as: :invite_landing
 
   namespace :api do
     namespace :v1 do
