@@ -4,7 +4,7 @@ module Api
   module V1
     class WakeMessagesController < BaseController
       def index
-        messages, meta = paginate(policy_scope(WakeMessage).order(created_at: :desc))
+        messages, meta = paginate(policy_scope(WakeMessage).order(updated_at: :desc))
         render json: {
           data: WakeMessageSerializer.new(messages, params: { viewer: current_user }).serializable_hash,
           meta: meta
