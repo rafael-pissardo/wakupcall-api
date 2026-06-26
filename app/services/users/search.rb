@@ -37,7 +37,7 @@ module Users
     def clamped_limit
       requested = @limit.to_i
       requested = DEFAULT_LIMIT if requested <= 0
-      [requested, MAX_LIMIT].min
+      [ requested, MAX_LIMIT ].min
     end
   end
 end

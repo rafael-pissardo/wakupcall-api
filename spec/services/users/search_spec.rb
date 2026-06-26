@@ -16,7 +16,7 @@ RSpec.describe Users::Search do
   it "strips @ from query" do
     results = described_class.new(viewer: viewer, query: "@maria").call
 
-    expect(results).to eq([maria])
+    expect(results).to eq([ maria ])
   end
 
   it "excludes the viewer" do
@@ -32,7 +32,7 @@ RSpec.describe Users::Search do
 
     results = described_class.new(viewer: viewer, query: "mar").call
 
-    expect(results).to eq([marcus])
+    expect(results).to eq([ marcus ])
   end
 
   it "returns empty for short queries" do
