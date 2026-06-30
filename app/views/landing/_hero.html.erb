@@ -11,10 +11,10 @@
       <span class="landing-logo__wakup">Wakup</span><span class="landing-logo__call">Call</span>
     </p>
 
-    <h1 id="hero-title" class="hero__title">Acorde com a voz de quem importa</h1>
+    <h1 id="hero-title" class="hero__title"><%= t('landing.hero.title') %></h1>
     <p class="hero__subtitle">
-      Grave esta noite uma mensagem só sua.
-      <span class="hero__subtitle-accent">Amanhã, quem você ama acorda ouvindo você — não um bip qualquer.</span>
+      <%= t('landing.hero.subtitle') %>
+      <span class="hero__subtitle-accent"><%= t('landing.hero.subtitle_accent') %></span>
     </p>
 
     <div class="hero__voice" data-voice-bars aria-hidden="true">
@@ -30,10 +30,10 @@
     </div>
 
     <div class="hero__actions">
-      <a href="<%= @android_download_url %>" class="btn btn-primary btn-lg">Baixar grátis · Android</a>
-      <a href="#como-funciona" class="btn btn-secondary btn-lg">Ver como surpreender</a>
+      <a href="<%= @android_download_url %>" class="btn btn-primary btn-lg"><%= t('landing.hero.cta_primary') %></a>
+      <a href="#como-funciona" class="btn btn-secondary btn-lg"><%= t('landing.hero.cta_secondary') %></a>
     </div>
 
-    <p class="hero__badge">Beta aberto · Sem cartão · Menos de 3 min para a 1ª surpresa</p>
+    <p class="hero__badge"><%= t('landing.hero.badge') %></p>
   </div>
 </section>

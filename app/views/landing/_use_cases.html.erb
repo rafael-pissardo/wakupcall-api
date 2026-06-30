@@ -1,41 +1,4 @@
-<% stories = [
-  {
-    mood: "Antes da prova",
-    short: "Prova",
-    quote: "“Vai lá. Você se preparou.”",
-    body: "Amanhã ela tem a prova que importa — e você estará em reunião, sem como ligar na hora H. Esta noite, grave o que o peito aperta de dizer. Amanhã, ela acorda ouvindo você, antes mesmo de sair de casa.",
-  },
-  {
-    mood: "Do outro lado do mundo",
-    short: "Longe",
-    quote: "“Bom dia, mesmo longe.”",
-    body: "Você em São Paulo, ela em Lisboa. Quando dá para ligar, alguém sempre está dormindo. Agende sua voz para o despertar dela — carinho no horário certo, sem acordar ninguém do seu lado.",
-  },
-  {
-    mood: "Rotinas que não coincidem",
-    short: "Rotinas",
-    quote: "“Te amo — mesmo eu ainda dormindo.”",
-    body: "Ele abre o restaurante às 6h. Você só abre os olhos às 9h. Não precisa escolher entre descanso e presença: deixe um bom dia gravado no alarme dele. Você dorme. Ele sorri.",
-  },
-  {
-    mood: "Aniversário de quem importa",
-    short: "Aniversário",
-    quote: "“Parabéns — no primeiro segundo do seu dia.”",
-    body: "Meia-noite passou no fuso dela e você não estava online. Tudo bem. Surpresa selada para tocar de manhã — parabéns em voz, no instante em que o dia dela começa.",
-  },
-  {
-    mood: "Família longe",
-    short: "Família",
-    quote: "“Pensa em mim quando acordar.”",
-    body: "Seus pais moram em outra cidade. Ligar todo dia não cabe na rotina de ninguém — mas a saudade cabe. Uma mensagem por semana, no alarme de quem recebe. Voz de avô, de mãe, de filho.",
-  },
-  {
-    mood: "Depois da viagem",
-    short: "Viagem",
-    quote: "“Descansa. Amanhã eu te conto tudo.”",
-    body: "Ela chegou exausta e amanhã precisa acordar cedo. Você não precisa ficar acordado até tarde: grave agora, deixa no alarme. Acolhimento que espera pelo despertar dela.",
-  },
-] %>
+<% stories = landing_data("landing.use_cases.stories") %>
 
 <section
   class="use-cases section"
@@ -47,9 +10,9 @@
     <div class="use-cases__sticky">
       <div class="landing-container use-cases__container">
         <header class="use-cases__header">
-          <p class="section__eyebrow">Momentos reais</p>
-          <h2 class="section__title">Tem carinho que não cabe numa ligação</h2>
-          <p class="section__subtitle use-cases__subtitle">Role a página — cada trecho conta uma história diferente.</p>
+          <p class="section__eyebrow"><%= t('landing.use_cases.eyebrow') %></p>
+          <h2 class="section__title"><%= t('landing.use_cases.title') %></h2>
+          <p class="section__subtitle use-cases__subtitle"><%= t('landing.use_cases.subtitle') %></p>
         </header>
 
         <div class="stories-carousel" data-stories-carousel data-story-count="<%= stories.size %>">
@@ -76,7 +39,7 @@
           <div class="stories-carousel__meta">
             <p class="stories-carousel__hint" data-stories-hint>
               <span class="stories-carousel__hint-icon" aria-hidden="true">↓</span>
-              Continue rolando
+              <%= t('landing.use_cases.scroll_hint') %>
             </p>
 
             <p class="stories-carousel__hook" data-stories-hook><%= stories.first[:mood] %></p>
@@ -85,7 +48,7 @@
               <span class="stories-carousel__progress-fill" data-stories-progress style="width: <%= (100.0 / stories.size).round(2) %>%"></span>
             </div>
 
-            <div class="stories-carousel__steps" role="tablist" aria-label="Histórias">
+            <div class="stories-carousel__steps" role="tablist" aria-label="<%= t('landing.use_cases.stories_aria') %>">
               <% stories.each_with_index do |story, index| %>
                 <button
                   type="button"

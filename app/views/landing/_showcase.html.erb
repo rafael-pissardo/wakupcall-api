@@ -1,11 +1,5 @@
-<% showcase_slides = [
-  { file: "onboarding.png", alt: "Onboarding do WakupCall", label: "Intro", hook: "Comece com quem importa" },
-  { file: "record.png", alt: "Tela de gravação de mensagem de voz", label: "Gravar", hook: "Sua voz, gravada com carinho hoje" },
-  { file: "schedule.png", alt: "Agendar surpresa para Ana às 7h", label: "Agendar", hook: "Ana · amanhã · 7h no horário dela" },
-  { file: "authorization.png", alt: "Ana autorizando receber a surpresa", label: "Autorizar", hook: "Ela aceita — ou recusa em paz" },
-  { file: "success.png", alt: "Confirmação de surpresa agendada", label: "Confirmar", hook: "Selada. Só abre no alarme." },
-  { file: "home-surprises.png", alt: "Home com surpresas pendentes", label: "Acompanhar", hook: "Suas surpresas, num só lugar" },
-] %>
+<% showcase_slides = landing_data("landing.showcase.slides") %>
+<% showcase_story_cards = landing_data("landing.showcase.story_cards") %>
 
 <section
   class="showcase section"
@@ -17,9 +11,9 @@
     <div class="showcase__sticky">
       <div class="landing-container">
         <header class="showcase__header">
-          <p class="showcase__eyebrow">História da Ana</p>
-          <h2 class="section__title showcase__title">De hoje à noite ao despertar dela</h2>
-          <p class="section__subtitle showcase__subtitle">Role a página — cada trecho mostra um passo até a surpresa tocar.</p>
+          <p class="showcase__eyebrow"><%= t('landing.showcase.eyebrow') %></p>
+          <h2 class="section__title showcase__title"><%= t('landing.showcase.title') %></h2>
+          <p class="section__subtitle showcase__subtitle"><%= t('landing.showcase.subtitle') %></p>
         </header>
 
         <div class="showcase__stage" data-showcase-stage>
@@ -27,7 +21,7 @@
             <div class="phone-scroll" data-phone-scroll data-slide-count="<%= showcase_slides.size %>">
               <p class="phone-scroll__hint" data-scroll-hint>
                 <span class="phone-scroll__hint-icon" aria-hidden="true">↓</span>
-                Continue rolando
+                <%= t('landing.showcase.scroll_hint') %>
               </p>
 
               <div class="phone-scroll__viewport">
@@ -41,7 +35,7 @@
                       <div class="phone-frame">
                         <div class="phone-frame__clip">
                           <img
-                            src="/landing/screenshots/<%= slide[:file] %>"
+                            src="<%= landing_screenshot_path(slide[:file]) %>"
                             alt="<%= slide[:alt] %>"
                             width="461"
                             height="1000"
@@ -55,10 +49,10 @@
                   <% end %>
                 </div>
 
-                <button type="button" class="phone-scroll__nav phone-scroll__nav--prev" data-scroll-prev aria-label="Tela anterior">
+                <button type="button" class="phone-scroll__nav phone-scroll__nav--prev" data-scroll-prev aria-label="<%= t('landing.showcase.prev_screen') %>">
                   ‹
                 </button>
-                <button type="button" class="phone-scroll__nav phone-scroll__nav--next" data-scroll-next aria-label="Próxima tela">
+                <button type="button" class="phone-scroll__nav phone-scroll__nav--next" data-scroll-next aria-label="<%= t('landing.showcase.next_screen') %>">
                   ›
                 </button>
               </div>
@@ -70,7 +64,7 @@
                 </div>
               </div>
 
-              <div class="phone-scroll__steps" role="tablist" aria-label="Telas do app">
+              <div class="phone-scroll__steps" role="tablist" aria-label="<%= t('landing.showcase.screens_aria') %>">
                 <% showcase_slides.each_with_index do |slide, index| %>
                   <button
                     type="button"
@@ -88,29 +82,15 @@
           </div>
 
           <div class="showcase__story">
-            <article class="showcase-story-card is-active" data-showcase-card="0" tabindex="0">
-              <span class="showcase-story-card__num">01</span>
-              <div class="showcase-story-card__body">
-                <h3 class="showcase-story-card__title">Grave com carinho</h3>
-                <p class="showcase-story-card__text">Hoje à noite você grava. Amanhã às 7h, Ana acorda com a sua voz — não com um alarme frio.</p>
-              </div>
-            </article>
-
-            <article class="showcase-story-card" data-showcase-card="1" tabindex="0">
-              <span class="showcase-story-card__num">02</span>
-              <div class="showcase-story-card__body">
-                <h3 class="showcase-story-card__title">Agende a surpresa</h3>
-                <p class="showcase-story-card__text">Escolhe a Ana, marca amanhã às 7h. Ela sabe quem enviou — mas só ouve quando o alarme tocar.</p>
-              </div>
-            </article>
-
-            <article class="showcase-story-card" data-showcase-card="2" tabindex="0">
-              <span class="showcase-story-card__num">03</span>
-              <div class="showcase-story-card__body">
-                <h3 class="showcase-story-card__title">Desperte junto</h3>
-                <p class="showcase-story-card__text">7h em ponto: o áudio destrava e toca. O dia dela começa com quem importa.</p>
-              </div>
-            </article>
+            <% showcase_story_cards.each_with_index do |card, index| %>
+              <article class="showcase-story-card<%= index.zero? ? " is-active" : "" %>" data-showcase-card="<%= index %>" tabindex="0">
+                <span class="showcase-story-card__num"><%= card[:num] %></span>
+                <div class="showcase-story-card__body">
+                  <h3 class="showcase-story-card__title"><%= card[:title] %></h3>
+                  <p class="showcase-story-card__text"><%= card[:text] %></p>
+                </div>
+              </article>
+            <% end %>
           </div>
         </div>
       </div>

@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 Rails.application.routes.draw do
-  root "landing#show"
+  root "landing#show", defaults: { locale: "pt-BR" }
+  get "es", to: "landing#show", defaults: { locale: "es" }, as: :landing_es
 
   get "up" => "rails/health#show", as: :rails_health_check
   get "invite/:id", to: "invites#show", as: :invite_landing

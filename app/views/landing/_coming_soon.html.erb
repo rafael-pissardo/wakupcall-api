@@ -1,37 +1,16 @@
-<% roadmap_items = [
-  {
-    icon: "👥",
-    title: "Agenda integrada",
-    text: "Escolha quem acordar na hora — direto dos contatos, sem ficar caçando @.",
-  },
-  {
-    icon: "🔁",
-    title: "Surpresas que voltam",
-    text: "Todo domingo, todo aniversário — programe uma vez e deixe o carinho repetir.",
-  },
-  {
-    icon: "🌙",
-    title: "Lembrete para gravar",
-    text: "A gente te cutuca na hora certa — para a surpresa de amanhã não ficar no rascunho.",
-  },
-  {
-    icon: "📲",
-    title: "Play Store e iPhone",
-    text: "Mais formas de chegar até quem você ama — em qualquer celular.",
-  },
-] %>
+<% roadmap_items = landing_data("landing.coming_soon.items") %>
 
 <section class="roadmap section" id="em-breve" data-reveal>
   <div class="landing-container landing-container--narrow">
-    <p class="section__eyebrow">Roadmap</p>
-    <h2 class="section__title">Em breve, ainda mais carinho</h2>
-    <p class="section__subtitle">Construímos em público — estas são as próximas prioridades.</p>
+    <p class="section__eyebrow"><%= t('landing.coming_soon.eyebrow') %></p>
+    <h2 class="section__title"><%= t('landing.coming_soon.title') %></h2>
+    <p class="section__subtitle"><%= t('landing.coming_soon.subtitle') %></p>
 
     <ul class="roadmap-grid">
       <% roadmap_items.each do |item| %>
         <li>
           <article class="roadmap-card card">
-            <span class="roadmap-card__badge">Em breve</span>
+            <span class="roadmap-card__badge"><%= t('landing.coming_soon.badge') %></span>
             <span class="roadmap-card__icon" aria-hidden="true"><%= item[:icon] %></span>
             <h3 class="roadmap-card__title"><%= item[:title] %></h3>
             <p class="roadmap-card__text"><%= item[:text] %></p>

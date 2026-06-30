@@ -1,0 +1,40 @@
+<% security_pillars = landing_data("landing.security.pillars") %>
+
+<section class="security section" id="seguranca" data-reveal aria-labelledby="security-title">
+  <div class="security__glow" aria-hidden="true"></div>
+
+  <div class="landing-container">
+    <div class="security__panel">
+      <div class="security__panel-border" aria-hidden="true"></div>
+
+      <div class="security__panel-inner">
+        <header class="security__header">
+          <p class="security__badge"><%= t('landing.security.badge') %></p>
+          <div class="security__headline">
+            <span class="security__shield" aria-hidden="true">
+              <%= render "landing/marquee_icon", name: "shield" %>
+            </span>
+            <div class="security__headline-text">
+              <h2 id="security-title" class="security__title"><%= t('landing.security.title') %></h2>
+              <p class="security__subtitle"><%= t('landing.security.subtitle') %></p>
+            </div>
+          </div>
+        </header>
+
+        <ul class="security__pillars">
+          <% security_pillars.each do |pillar| %>
+            <li class="security-pillar">
+              <span class="security-pillar__icon" aria-hidden="true">
+                <%= render "landing/marquee_icon", name: pillar[:icon] %>
+              </span>
+              <div class="security-pillar__body">
+                <h3 class="security-pillar__title"><%= pillar[:title] %></h3>
+                <p class="security-pillar__text"><%= pillar[:text] %></p>
+              </div>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

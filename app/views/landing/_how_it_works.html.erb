@@ -1,61 +1,42 @@
+<% timeline_steps = landing_data("landing.how_it_works.steps") %>
+
 <section class="how-it-works section" id="como-funciona" data-reveal>
   <div class="landing-container">
-    <p class="section__eyebrow">Simples assim</p>
-    <h2 class="section__title">Quatro passos. Uma manhã inesquecível.</h2>
-    <p class="section__subtitle">Você grava hoje. Amanhã, ela acorda com a sua voz.</p>
+    <p class="section__eyebrow"><%= t('landing.how_it_works.eyebrow') %></p>
+    <h2 class="section__title"><%= t('landing.how_it_works.title') %></h2>
+    <p class="section__subtitle"><%= t('landing.how_it_works.subtitle') %></p>
 
     <ol class="timeline">
-      <li class="timeline__step">
-        <span class="timeline__number" aria-hidden="true">1</span>
-        <div class="timeline__content">
-          <h3 class="timeline__title">Grave algo só seu</h3>
-          <p class="timeline__text">Grava hoje à noite — risada, carinho ou uma piada interna. Ana só ouve amanhã, quando o alarme tocar.</p>
-          <figure class="timeline__example">
-            <figcaption class="timeline__example-label">Exemplo</figcaption>
-            <blockquote class="timeline__quote">“Ana, bom dia. Gravei isso ontem à noite pra você começar o dia com um sorriso.”</blockquote>
-          </figure>
-        </div>
-      </li>
-      <li class="timeline__step">
-        <span class="timeline__number" aria-hidden="true">2</span>
-        <div class="timeline__content">
-          <h3 class="timeline__title">Agende para o despertar dela</h3>
-          <p class="timeline__text">Escolha a pessoa e o horário. Ela vê quem enviou e quando — mas o áudio fica selado.</p>
-          <figure class="timeline__example">
-            <figcaption class="timeline__example-label">Exemplo</figcaption>
-            <p class="timeline__scenario">
-              <span class="timeline__chip">Ana</span>
-              <span class="timeline__chip">Amanhã · 07:00</span>
-              <span class="timeline__chip timeline__chip--muted">Áudio selado 🔒</span>
-            </p>
-          </figure>
-        </div>
-      </li>
-      <li class="timeline__step">
-        <span class="timeline__number" aria-hidden="true">3</span>
-        <div class="timeline__content">
-          <h3 class="timeline__title">Ela autoriza — ou recusa em silêncio</h3>
-          <p class="timeline__text">Sem constrangimento: quem recebe decide com calma. Se recusar, você nem fica sabendo.</p>
-          <figure class="timeline__example">
-            <figcaption class="timeline__example-label">Exemplo</figcaption>
-            <p class="timeline__scenario">
-              <span class="timeline__chip timeline__chip--accept">Ana aceitou ✓</span>
-              <span class="timeline__chip timeline__chip--muted">Surpresa confirmada para amanhã</span>
-            </p>
-          </figure>
-        </div>
-      </li>
-      <li class="timeline__step">
-        <span class="timeline__number" aria-hidden="true">4</span>
-        <div class="timeline__content">
-          <h3 class="timeline__title">No horário, sua voz toca no alarme</h3>
-          <p class="timeline__text">Às 7h em ponto, o áudio destrava e toca. Não é um bip genérico — é você acordando quem importa.</p>
-          <figure class="timeline__example">
-            <figcaption class="timeline__example-label">Exemplo</figcaption>
-            <blockquote class="timeline__quote">07:00 · O quarto dela enche com a sua voz. ☀️</blockquote>
-          </figure>
-        </div>
-      </li>
+      <% timeline_steps.each_with_index do |step, index| %>
+        <li class="timeline__step">
+          <span class="timeline__number" aria-hidden="true"><%= index + 1 %></span>
+          <div class="timeline__content">
+            <h3 class="timeline__title"><%= step[:title] %></h3>
+            <p class="timeline__text"><%= step[:text] %></p>
+            <figure class="timeline__example">
+              <figcaption class="timeline__example-label"><%= t('landing.how_it_works.example_label') %></figcaption>
+              <% if step[:quote].present? %>
+                <blockquote class="timeline__quote"><%= step[:quote] %></blockquote>
+              <% elsif step[:chips].present? %>
+                <p class="timeline__scenario">
+                  <% step[:chips].each_with_index do |chip, chip_index| %>
+                    <% chip_class = if index == 1 && chip_index == 2
+                                      "timeline__chip timeline__chip--muted"
+                                    elsif index == 2 && chip_index.zero?
+                                      "timeline__chip timeline__chip--accept"
+                                    elsif index == 2 && chip_index == 1
+                                      "timeline__chip timeline__chip--muted"
+                                    else
+                                      "timeline__chip"
+                                    end %>
+                    <span class="<%= chip_class %>"><%= chip %></span>
+                  <% end %>
+                </p>
+              <% end %>
+            </figure>
+          </div>
+        </li>
+      <% end %>
     </ol>
   </div>
 </section>

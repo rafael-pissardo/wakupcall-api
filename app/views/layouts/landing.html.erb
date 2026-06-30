@@ -1,29 +1,32 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="<%= t('landing.layout.html_lang') %>">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>WakupCall — Acorde com a voz de quem importa</title>
-    <meta name="description" content="Surpreenda quem você ama com a sua voz no despertar. Grave hoje, ela ouve amanhã. Áudio selado, recusa silenciosa. Grátis para Android.">
+    <title><%= t('landing.meta.title') %></title>
+    <meta name="description" content="<%= t('landing.meta.description') %>">
     <link rel="canonical" href="<%= @canonical_url %>">
+    <% @alternate_urls.each do |_locale, alternate| %>
+      <link rel="alternate" hreflang="<%= alternate[:hreflang] %>" href="<%= alternate[:href] %>">
+    <% end %>
 
     <meta property="og:type" content="website">
     <meta property="og:url" content="<%= @canonical_url %>">
-    <meta property="og:title" content="WakupCall — Acorde com a voz de quem importa">
-    <meta property="og:description" content="Grave hoje. Amanhã, quem você ama acorda ouvindo você — não um bip qualquer. Áudio selado até o alarme.">
+    <meta property="og:title" content="<%= t('landing.meta.title') %>">
+    <meta property="og:description" content="<%= t('landing.meta.og_description') %>">
     <meta property="og:image" content="<%= @canonical_url %>/landing/og-image.png">
-    <meta property="og:locale" content="pt_BR">
+    <meta property="og:locale" content="<%= t('landing.meta.og_locale') %>">
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="WakupCall">
-    <meta name="twitter:description" content="Grave hoje. Amanhã, quem você ama acorda ouvindo você. Grátis para Android.">
+    <meta name="twitter:description" content="<%= t('landing.meta.twitter_description') %>">
     <meta name="twitter:image" content="<%= @canonical_url %>/landing/og-image.png">
 
-    <link rel="stylesheet" href="/landing/styles.css?v=19">
+    <link rel="stylesheet" href="/landing/styles.css?v=22">
     <link rel="icon" href="/landing/wakup-logo-mark.svg" type="image/svg+xml">
   </head>
   <body>
-    <a href="#main" class="skip-link">Ir para o conteúdo</a>
+    <a href="#main" class="skip-link"><%= t('landing.layout.skip_link') %></a>
     <%= render "landing/header" %>
     <main id="main">
       <%= yield %>

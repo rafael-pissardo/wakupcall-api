@@ -10,10 +10,11 @@ RSpec.describe "Landing page", type: :request do
       expect(response).to have_http_status(:ok)
     end
 
-    it "renders the hero headline" do
+    it "renders the hero headline in Portuguese" do
       get root_path
 
       expect(response.body).to include("Acorde com a voz de quem importa")
+      expect(response.body).to include('lang="pt-BR"')
     end
 
     it "includes the android download CTA" do
@@ -37,11 +38,46 @@ RSpec.describe "Landing page", type: :request do
       end
     end
 
-    it "includes open graph meta tags" do
+    it "resolves the latest GitHub APK asset when env override is absent" do
+      Rails.cache.clear
+      stub_request(:get, "https://api.github.com/repos/rafael-pissardo/wakupcall-android/releases/latest")
+        .to_return(
+          status: 200,
+          headers: { "Content-Type" => "application/json" },
+          body: {
+            tag_name: "v2.10.3",
+            assets: [
+              {
+                name: "wakupcall-v2.10.3.apk",
+                browser_download_url: "https://github.com/rafael-pissardo/wakupcall-android/releases/download/v2.10.3/wakupcall-v2.10.3.apk",
+              },
+            ],
+          }.to_json,
+        )
+
+      original = ENV.fetch("LANDING_ANDROID_DOWNLOAD_URL", nil)
+      ENV.delete("LANDING_ANDROID_DOWNLOAD_URL")
+
+      get root_path
+
+      expect(response.body).to include(
+        "https://github.com/rafael-pissardo/wakupcall-android/releases/download/v2.10.3/wakupcall-v2.10.3.apk",
+      )
+    ensure
+      if original.nil?
+        ENV.delete("LANDING_ANDROID_DOWNLOAD_URL")
+      else
+        ENV["LANDING_ANDROID_DOWNLOAD_URL"] = original
+      end
+    end
+
+    it "includes open graph meta tags and hreflang alternates" do
       get root_path
 
       expect(response.body).to include('property="og:title"')
       expect(response.body).to include('property="og:image"')
+      expect(response.body).to include('hreflang="pt-BR"')
+      expect(response.body).to include('hreflang="es"')
     end
 
     it "renders the upcoming features section" do
@@ -53,6 +89,16 @@ RSpec.describe "Landing page", type: :request do
       expect(response.body).to include("Surpresas que voltam")
       expect(response.body).to include("Lembrete para gravar")
       expect(response.body).to include("Play Store e iPhone")
+    end
+
+    it "renders the security section" do
+      get root_path
+
+      expect(response.body).to include('id="seguranca"')
+      expect(response.body).to include("Segurança em primeiro lugar")
+      expect(response.body).to include("Surpresa de verdade, com respeito")
+      expect(response.body).to include("Autorização explícita")
+      expect(response.body).to include('href="#seguranca"')
     end
 
     it "renders the use cases section" do
@@ -69,6 +115,43 @@ RSpec.describe "Landing page", type: :request do
       get "/invite/nonexistent"
 
       expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "GET /es" do
+    it "returns success" do
+      get landing_es_path
+
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "renders the hero headline in Spanish" do
+      get landing_es_path
+
+      expect(response.body).to include("Despierta con la voz de quien importa")
+      expect(response.body).to include('lang="es"')
+    end
+
+    it "includes Spanish navigation and download CTA" do
+      get landing_es_path
+
+      expect(response.body).to include("Seguridad")
+      expect(response.body).to include("Descargar gratis")
+      expect(response.body).to include('href="/es"')
+      expect(response.body).to include('href="/"')
+    end
+
+    it "uses a Spanish canonical URL" do
+      get landing_es_path
+
+      expect(response.body).to include('rel="canonical" href="http://www.example.com/es"')
+    end
+
+    it "serves Spanish showcase screenshots" do
+      get landing_es_path
+
+      expect(response.body).to include("/landing/screenshots/es/onboarding.png")
+      expect(response.body).to include("/landing/screenshots/es/schedule.png")
     end
   end
 end

@@ -1,13 +1,6 @@
-<% spotlight_features = [
-  { icon: "moon", title: "Selada até tocar", tag: "Ninguém ouve antes da hora — nem você consegue espiar" },
-  { icon: "shield", title: "Ela escolhe", tag: "Quem recebe vê quem enviou e decide com calma" },
-  { icon: "mute", title: "Recusou? Silêncio.", tag: "Sem mensagem constrangedora. Sem clima estranho." },
-  { icon: "voice", title: "Sua voz, não um bip", tag: "O despertar vira momento — risada, carinho, piada interna" },
-  { icon: "clock", title: "7h é 7h no fuso dela", tag: "Morando longe? O horário bate certo lá do outro lado" },
-  { icon: "heart", title: "Feito para quem importa", tag: "Namoro, amizade, família — quem você quer bem de manhã" },
-] %>
+<% spotlight_features = landing_data("landing.marquee.features") %>
 
-<section class="spotlight" data-spotlight aria-label="Destaques interativos do WakupCall">
+<section class="spotlight" data-spotlight aria-label="<%= t('landing.marquee.aria_label') %>">
   <div class="spotlight__glow" aria-hidden="true"></div>
   <div class="spotlight__cursor" aria-hidden="true"></div>
 

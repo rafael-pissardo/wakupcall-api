@@ -1,16 +1,27 @@
 <header class="landing-header" id="top">
   <div class="landing-container landing-header__inner">
-    <a href="#top" class="landing-logo" aria-label="WakupCall — início">
+    <a href="#top" class="landing-logo" aria-label="<%= t('landing.header.logo_aria') %>">
       <img src="/landing/wakup-logo-mark.svg" alt="" width="32" height="32" class="landing-logo__mark">
       <span class="landing-logo__wordmark">
         <span class="landing-logo__wakup">Wakup</span><span class="landing-logo__call">Call</span>
       </span>
     </a>
-    <nav class="landing-header__nav" aria-label="Navegação principal">
-      <a href="#como-funciona" class="landing-header__link">Como funciona</a>
-      <a href="#casos-de-uso" class="landing-header__link">Casos de uso</a>
-      <a href="#em-breve" class="landing-header__link">Em breve</a>
-      <a href="<%= @android_download_url %>" class="btn btn-primary btn-sm">Baixar grátis</a>
+    <nav class="landing-header__nav" aria-label="<%= t('landing.header.nav_aria') %>">
+      <a href="#como-funciona" class="landing-header__link"><%= t('landing.header.nav.how_it_works') %></a>
+      <a href="#seguranca" class="landing-header__link landing-header__link--highlight"><%= t('landing.header.nav.security') %></a>
+      <a href="#casos-de-uso" class="landing-header__link"><%= t('landing.header.nav.use_cases') %></a>
+      <a href="#em-breve" class="landing-header__link"><%= t('landing.header.nav.coming_soon') %></a>
+      <div class="landing-header__locales" role="group" aria-label="<%= t('landing.header.locale_switch_aria') %>">
+        <% LandingHelper::LANDING_LOCALES.each do |locale, config| %>
+          <a
+            href="<%= landing_path_for(locale) %>"
+            class="landing-header__locale<%= ' is-active' if landing_locale_active?(locale) %>"
+            hreflang="<%= config[:hreflang] %>"
+            lang="<%= config[:hreflang] %>"
+          ><%= config[:label] %></a>
+        <% end %>
+      </div>
+      <a href="<%= @android_download_url %>" class="btn btn-primary btn-sm"><%= t('landing.header.nav.download') %></a>
     </nav>
   </div>
 </header>

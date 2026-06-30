@@ -1,32 +1,34 @@
+<% bento_tiles = landing_data("landing.bento.tiles") %>
+
 <section class="bento section" id="recursos" data-reveal>
   <div class="landing-container">
-    <p class="section__eyebrow">Por que funciona</p>
-    <h2 class="section__title">Não é só um alarme. É um gesto.</h2>
-    <p class="section__subtitle">Privacidade para quem recebe. Carinho para quem envia.</p>
+    <p class="section__eyebrow"><%= t('landing.bento.eyebrow') %></p>
+    <h2 class="section__title"><%= t('landing.bento.title') %></h2>
+    <p class="section__subtitle"><%= t('landing.bento.subtitle') %></p>
 
     <div class="bento-grid">
       <article class="bento-tile bento-tile--sealed card">
         <span class="bento-tile__icon" aria-hidden="true">🔐</span>
-        <h3 class="bento-tile__title">Áudio selado</h3>
-        <p class="bento-tile__text">A magia só acontece no despertar — ninguém ouve antes, nem por acidente.</p>
+        <h3 class="bento-tile__title"><%= bento_tiles[:sealed][:title] %></h3>
+        <p class="bento-tile__text"><%= bento_tiles[:sealed][:text] %></p>
       </article>
 
       <article class="bento-tile bento-tile--decline card">
         <span class="bento-tile__icon" aria-hidden="true">🤫</span>
-        <h3 class="bento-tile__title">Recusa silenciosa</h3>
-        <p class="bento-tile__text">Ela disse não? Você nem fica sabendo. Sem clima estranho, sem cobrança.</p>
+        <h3 class="bento-tile__title"><%= bento_tiles[:decline][:title] %></h3>
+        <p class="bento-tile__text"><%= bento_tiles[:decline][:text] %></p>
       </article>
 
       <article class="bento-tile bento-tile--alarm card">
         <span class="bento-tile__icon" aria-hidden="true">⏰</span>
-        <h3 class="bento-tile__title">Alarme social</h3>
-        <p class="bento-tile__text">Substitua o bip genérico pela voz de alguém que faz falta de manhã.</p>
+        <h3 class="bento-tile__title"><%= bento_tiles[:alarm][:title] %></h3>
+        <p class="bento-tile__text"><%= bento_tiles[:alarm][:text] %></p>
       </article>
 
       <article class="bento-tile bento-tile--widget card">
         <span class="bento-tile__icon" aria-hidden="true">📱</span>
-        <h3 class="bento-tile__title">Widget na home</h3>
-        <p class="bento-tile__text">Próximo alarme na tela inicial — a surpresa sempre à mão.</p>
+        <h3 class="bento-tile__title"><%= bento_tiles[:widget][:title] %></h3>
+        <p class="bento-tile__text"><%= bento_tiles[:widget][:text] %></p>
       </article>
     </div>
   </div>
