@@ -15,14 +15,14 @@ RSpec.describe Landing::AndroidDownloadUrlResolver do
             assets: [
               {
                 name: "wakupcall-v2.10.3.apk",
-                browser_download_url: "https://github.com/rafael-pissardo/wakupcall-android/releases/download/v2.10.3/wakupcall-v2.10.3.apk",
-              },
-            ],
-          }.to_json,
+                browser_download_url: "https://github.com/rafael-pissardo/wakupcall-android/releases/download/v2.10.3/wakupcall-v2.10.3.apk"
+              }
+            ]
+          }.to_json
         )
 
       expect(described_class.call).to eq(
-        "https://github.com/rafael-pissardo/wakupcall-android/releases/download/v2.10.3/wakupcall-v2.10.3.apk",
+        "https://github.com/rafael-pissardo/wakupcall-android/releases/download/v2.10.3/wakupcall-v2.10.3.apk"
       )
     end
 
@@ -37,14 +37,14 @@ RSpec.describe Landing::AndroidDownloadUrlResolver do
             assets: [
               {
                 name: "wakupcall-v2.11.0.apk",
-                browser_download_url: "https://github.com/example/wakupcall-v2.11.0.apk",
+                browser_download_url: "https://github.com/example/wakupcall-v2.11.0.apk"
               },
               {
                 name: "wakupcall.apk",
-                browser_download_url: "https://github.com/example/wakupcall.apk",
-              },
-            ],
-          }.to_json,
+                browser_download_url: "https://github.com/example/wakupcall.apk"
+              }
+            ]
+          }.to_json
         )
 
       expect(described_class.call).to eq("https://github.com/example/wakupcall.apk")

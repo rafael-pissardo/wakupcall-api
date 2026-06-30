@@ -3,6 +3,13 @@
 require "rails_helper"
 
 RSpec.describe "Landing page", type: :request do
+  before do
+    Rails.cache.clear
+    ENV.delete("INVITE_LINK_BASE_URL")
+    stub_request(:get, "https://api.github.com/repos/rafael-pissardo/wakupcall-android/releases/latest")
+      .to_return(status: 404)
+  end
+
   describe "GET /" do
     it "returns success" do
       get root_path
@@ -39,7 +46,6 @@ RSpec.describe "Landing page", type: :request do
     end
 
     it "resolves the latest GitHub APK asset when env override is absent" do
-      Rails.cache.clear
       stub_request(:get, "https://api.github.com/repos/rafael-pissardo/wakupcall-android/releases/latest")
         .to_return(
           status: 200,
@@ -49,10 +55,10 @@ RSpec.describe "Landing page", type: :request do
             assets: [
               {
                 name: "wakupcall-v2.10.3.apk",
-                browser_download_url: "https://github.com/rafael-pissardo/wakupcall-android/releases/download/v2.10.3/wakupcall-v2.10.3.apk",
-              },
-            ],
-          }.to_json,
+                browser_download_url: "https://github.com/rafael-pissardo/wakupcall-android/releases/download/v2.10.3/wakupcall-v2.10.3.apk"
+              }
+            ]
+          }.to_json
         )
 
       original = ENV.fetch("LANDING_ANDROID_DOWNLOAD_URL", nil)
@@ -61,7 +67,7 @@ RSpec.describe "Landing page", type: :request do
       get root_path
 
       expect(response.body).to include(
-        "https://github.com/rafael-pissardo/wakupcall-android/releases/download/v2.10.3/wakupcall-v2.10.3.apk",
+        "https://github.com/rafael-pissardo/wakupcall-android/releases/download/v2.10.3/wakupcall-v2.10.3.apk"
       )
     ensure
       if original.nil?

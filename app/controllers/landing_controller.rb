@@ -6,7 +6,7 @@ class LandingController < ActionController::Base
   layout "landing"
 
   DEFAULT_ANDROID_DOWNLOAD_URL = "https://github.com/rafael-pissardo/wakupcall-android/releases/latest/download/wakupcall.apk"
-  LANDING_LOCALES = %w[pt-BR es].freeze
+  LANDING_LOCALES = %w[ pt-BR es ].freeze
 
   before_action :set_landing_locale
 
@@ -39,11 +39,6 @@ class LandingController < ActionController::Base
   end
 
   def landing_base_url
-    base = ENV.fetch("INVITE_LINK_BASE_URL") do
-      host = ENV.fetch("MAILER_DEFAULT_HOST", "localhost:3000")
-      protocol = Rails.env.production? ? "https" : "http"
-      "#{protocol}://#{host}"
-    end
-    base.chomp("/")
+    ENV.fetch("INVITE_LINK_BASE_URL", request.base_url).chomp("/")
   end
 end

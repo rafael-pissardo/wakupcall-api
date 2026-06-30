@@ -3,7 +3,7 @@
 module LandingHelper
   LANDING_LOCALES = {
     "pt-BR" => { param: nil, hreflang: "pt-BR", label: "PT" },
-    "es" => { param: "es", hreflang: "es", label: "ES" },
+    "es" => { param: "es", hreflang: "es", label: "ES" }
   }.freeze
 
   def landing_path_for(locale)
