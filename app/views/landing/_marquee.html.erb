@@ -1,20 +1,33 @@
-<% marquee_primary = [
-  { icon: "moon", label: "Surpresas seladas" },
-  { icon: "lock", label: "Privacidade primeiro" },
-  { icon: "mute", label: "Recusa silenciosa" },
-  { icon: "clock", label: "Alarmes exatos" },
-  { icon: "heart", label: "Feito para quem você ama" },
+<% spotlight_features = [
+  { icon: "moon", title: "Selada até tocar", tag: "Ninguém ouve antes da hora — nem você consegue espiar" },
+  { icon: "shield", title: "Ela escolhe", tag: "Quem recebe vê quem enviou e decide com calma" },
+  { icon: "mute", title: "Recusou? Silêncio.", tag: "Sem mensagem constrangedora. Sem clima estranho." },
+  { icon: "voice", title: "Sua voz, não um bip", tag: "O despertar vira momento — risada, carinho, piada interna" },
+  { icon: "clock", title: "7h é 7h no fuso dela", tag: "Morando longe? O horário bate certo lá do outro lado" },
+  { icon: "heart", title: "Feito para quem importa", tag: "Namoro, amizade, família — quem você quer bem de manhã" },
 ] %>
 
-<% marquee_secondary = [
-  { icon: "wave", label: "Áudio selado até o despertar" },
-  { icon: "shield", label: "Quem recebe autoriza" },
-  { icon: "voice", label: "Voz de quem importa" },
-  { icon: "widget", label: "Widget na home" },
-  { icon: "android", label: "Beta aberto · Android" },
-] %>
+<section class="spotlight" data-spotlight aria-label="Destaques interativos do WakupCall">
+  <div class="spotlight__glow" aria-hidden="true"></div>
+  <div class="spotlight__cursor" aria-hidden="true"></div>
 
-<section class="marquee" aria-label="Destaques do WakupCall">
-  <%= render "landing/marquee_track", items: marquee_primary, direction: "forward" %>
-  <%= render "landing/marquee_track", items: marquee_secondary, direction: "reverse" %>
+  <div class="spotlight__perspective">
+    <div class="spotlight__rail">
+      <% spotlight_features.each_with_index do |feature, index| %>
+        <article
+          class="spotlight-card"
+          style="--card-shift: <%= index - 2.5 %>; --card-lift: <%= (20 + ((index - 2.5).abs * 16)).round %>;"
+        >
+          <div class="spotlight-card__border" aria-hidden="true"></div>
+          <div class="spotlight-card__inner">
+            <span class="spotlight-card__icon" aria-hidden="true">
+              <%= render "landing/marquee_icon", name: feature[:icon] %>
+            </span>
+            <h3 class="spotlight-card__title"><%= feature[:title] %></h3>
+            <p class="spotlight-card__tag"><%= feature[:tag] %></p>
+          </div>
+        </article>
+      <% end %>
+    </div>
+  </div>
 </section>

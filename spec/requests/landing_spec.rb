@@ -19,7 +19,7 @@ RSpec.describe "Landing page", type: :request do
     it "includes the android download CTA" do
       get root_path
 
-      expect(response.body).to include("Baixar para Android")
+      expect(response.body).to include("Baixar grátis")
     end
 
     it "uses the configured download URL" do
@@ -42,6 +42,27 @@ RSpec.describe "Landing page", type: :request do
 
       expect(response.body).to include('property="og:title"')
       expect(response.body).to include('property="og:image"')
+    end
+
+    it "renders the upcoming features section" do
+      get root_path
+
+      expect(response.body).to include('id="em-breve"')
+      expect(response.body).to include("Em breve, ainda mais carinho")
+      expect(response.body).to include("Agenda integrada")
+      expect(response.body).to include("Surpresas que voltam")
+      expect(response.body).to include("Lembrete para gravar")
+      expect(response.body).to include("Play Store e iPhone")
+    end
+
+    it "renders the use cases section" do
+      get root_path
+
+      expect(response.body).to include('id="casos-de-uso"')
+      expect(response.body).to include("Tem carinho que não cabe numa ligação")
+      expect(response.body).to include("Vai lá. Você se preparou.")
+      expect(response.body).to include("data-stories-carousel")
+      expect(response.body).to include("data-stories-scroll-track")
     end
 
     it "does not break invite landing" do

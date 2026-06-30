@@ -1,0 +1,108 @@
+<% stories = [
+  {
+    mood: "Antes da prova",
+    short: "Prova",
+    quote: "“Vai lá. Você se preparou.”",
+    body: "Amanhã ela tem a prova que importa — e você estará em reunião, sem como ligar na hora H. Esta noite, grave o que o peito aperta de dizer. Amanhã, ela acorda ouvindo você, antes mesmo de sair de casa.",
+  },
+  {
+    mood: "Do outro lado do mundo",
+    short: "Longe",
+    quote: "“Bom dia, mesmo longe.”",
+    body: "Você em São Paulo, ela em Lisboa. Quando dá para ligar, alguém sempre está dormindo. Agende sua voz para o despertar dela — carinho no horário certo, sem acordar ninguém do seu lado.",
+  },
+  {
+    mood: "Rotinas que não coincidem",
+    short: "Rotinas",
+    quote: "“Te amo — mesmo eu ainda dormindo.”",
+    body: "Ele abre o restaurante às 6h. Você só abre os olhos às 9h. Não precisa escolher entre descanso e presença: deixe um bom dia gravado no alarme dele. Você dorme. Ele sorri.",
+  },
+  {
+    mood: "Aniversário de quem importa",
+    short: "Aniversário",
+    quote: "“Parabéns — no primeiro segundo do seu dia.”",
+    body: "Meia-noite passou no fuso dela e você não estava online. Tudo bem. Surpresa selada para tocar de manhã — parabéns em voz, no instante em que o dia dela começa.",
+  },
+  {
+    mood: "Família longe",
+    short: "Família",
+    quote: "“Pensa em mim quando acordar.”",
+    body: "Seus pais moram em outra cidade. Ligar todo dia não cabe na rotina de ninguém — mas a saudade cabe. Uma mensagem por semana, no alarme de quem recebe. Voz de avô, de mãe, de filho.",
+  },
+  {
+    mood: "Depois da viagem",
+    short: "Viagem",
+    quote: "“Descansa. Amanhã eu te conto tudo.”",
+    body: "Ela chegou exausta e amanhã precisa acordar cedo. Você não precisa ficar acordado até tarde: grave agora, deixa no alarme. Acolhimento que espera pelo despertar dela.",
+  },
+] %>
+
+<section
+  class="use-cases section"
+  id="casos-de-uso"
+  data-reveal
+  style="--slide-count: <%= stories.size %>;"
+>
+  <div class="use-cases__scroll-track" data-stories-scroll-track>
+    <div class="use-cases__sticky">
+      <div class="landing-container use-cases__container">
+        <header class="use-cases__header">
+          <p class="section__eyebrow">Momentos reais</p>
+          <h2 class="section__title">Tem carinho que não cabe numa ligação</h2>
+          <p class="section__subtitle use-cases__subtitle">Role a página — cada trecho conta uma história diferente.</p>
+        </header>
+
+        <div class="stories-carousel" data-stories-carousel data-story-count="<%= stories.size %>">
+          <div class="stories-carousel__viewport">
+            <ul class="stories-carousel__strip" data-stories-strip>
+              <% stories.each_with_index do |story, index| %>
+                <li
+                  class="stories-carousel__slide<%= index.zero? ? " is-active" : "" %>"
+                  data-story-slide="<%= index %>"
+                  data-story-mood="<%= story[:mood] %>"
+                >
+                  <article class="story-card">
+                    <span class="story-card__num"><%= (index + 1).to_s.rjust(2, "0") %></span>
+                    <div class="story-card__content">
+                      <blockquote class="story-card__quote"><%= story[:quote] %></blockquote>
+                      <p class="story-card__body"><%= story[:body] %></p>
+                    </div>
+                  </article>
+                </li>
+              <% end %>
+            </ul>
+          </div>
+
+          <div class="stories-carousel__meta">
+            <p class="stories-carousel__hint" data-stories-hint>
+              <span class="stories-carousel__hint-icon" aria-hidden="true">↓</span>
+              Continue rolando
+            </p>
+
+            <p class="stories-carousel__hook" data-stories-hook><%= stories.first[:mood] %></p>
+
+            <div class="stories-carousel__progress" aria-hidden="true">
+              <span class="stories-carousel__progress-fill" data-stories-progress style="width: <%= (100.0 / stories.size).round(2) %>%"></span>
+            </div>
+
+            <div class="stories-carousel__steps" role="tablist" aria-label="Histórias">
+              <% stories.each_with_index do |story, index| %>
+                <button
+                  type="button"
+                  class="stories-carousel__step<%= index.zero? ? " is-active" : "" %>"
+                  role="tab"
+                  aria-selected="<%= index.zero? %>"
+                  aria-label="<%= story[:mood] %>"
+                  data-stories-step="<%= index %>"
+                >
+                  <span class="stories-carousel__step-index"><%= (index + 1).to_s.rjust(2, "0") %></span>
+                  <span class="stories-carousel__step-label"><%= story[:short] %></span>
+                </button>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

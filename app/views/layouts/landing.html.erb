@@ -4,22 +4,22 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>WakupCall — Acorde com a voz de quem importa</title>
-    <meta name="description" content="Surpresas de voz agendadas para o despertar. Áudio selado até o alarme. Grátis para Android.">
+    <meta name="description" content="Surpreenda quem você ama com a sua voz no despertar. Grave hoje, ela ouve amanhã. Áudio selado, recusa silenciosa. Grátis para Android.">
     <link rel="canonical" href="<%= @canonical_url %>">
 
     <meta property="og:type" content="website">
     <meta property="og:url" content="<%= @canonical_url %>">
     <meta property="og:title" content="WakupCall — Acorde com a voz de quem importa">
-    <meta property="og:description" content="Surpresas de voz seladas até o despertar. Quem recebe autoriza. Quem recusa, em silêncio.">
+    <meta property="og:description" content="Grave hoje. Amanhã, quem você ama acorda ouvindo você — não um bip qualquer. Áudio selado até o alarme.">
     <meta property="og:image" content="<%= @canonical_url %>/landing/og-image.png">
     <meta property="og:locale" content="pt_BR">
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="WakupCall">
-    <meta name="twitter:description" content="Surpresas de voz seladas até o despertar.">
+    <meta name="twitter:description" content="Grave hoje. Amanhã, quem você ama acorda ouvindo você. Grátis para Android.">
     <meta name="twitter:image" content="<%= @canonical_url %>/landing/og-image.png">
 
-    <link rel="stylesheet" href="/landing/styles.css">
+    <link rel="stylesheet" href="/landing/styles.css?v=19">
     <link rel="icon" href="/landing/wakup-logo-mark.svg" type="image/svg+xml">
   </head>
   <body>
@@ -30,5 +30,9 @@
     </main>
     <%= render "landing/footer" %>
     <script src="/landing/reveal.js" defer></script>
+    <script src="/landing/spotlight.js" defer></script>
+    <script src="/landing/phone-carousel.js" defer></script>
+    <script src="/landing/stories-carousel.js?v=3" defer></script>
+    <script src="/landing/hero-voice.js?v=2" defer></script>
   </body>
 </html>
