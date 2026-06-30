@@ -82,6 +82,9 @@ bundle exec rails server -b 0.0.0.0 -p 3000
 |---|---|
 | Base URL | `http://localhost:3000/api/v1` |
 | Health | `GET /api/v1/health` |
+| Landing | `GET /` — public marketing page (pt-BR) |
+
+Set `LANDING_ANDROID_DOWNLOAD_URL` in `.env` to override the APK download link (defaults to GitHub Releases). Design spec: [docs/features/public-landing-page.md](docs/features/public-landing-page.md).
 
 <details>
 <summary><strong>Local setup without Docker</strong></summary>

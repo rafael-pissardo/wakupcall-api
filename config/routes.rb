@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 Rails.application.routes.draw do
+  root "landing#show"
+
   get "up" => "rails/health#show", as: :rails_health_check
   get "invite/:id", to: "invites#show", as: :invite_landing
 
