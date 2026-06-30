@@ -270,7 +270,7 @@ Todos os textos estão nas seções acima. Tom: caloroso, direto, emocional sem 
 |------|---------------|
 | JS desabilitado | Página 100% funcional (accordion nativo, âncoras) |
 | Imagem mockup ausente | Placeholder SVG com gradiente |
-| `LANDING_ANDROID_DOWNLOAD_URL` unset | Fallback `https://github.com/rafael-pissardo/wakupcall-android/releases/latest` |
+| `LANDING_ANDROID_DOWNLOAD_URL` unset | Fallback `https://github.com/rafael-pissardo/wakupcall-android/releases/latest/download/wakupcall.apk` |
 | Bot crawler (WhatsApp, Twitter) | OG tags preenchidos para preview rico |
 | iOS user | CTA ainda aponta para APK; FAQ diz "só Android" |
 | Slow 3G | Sem webfonts externas — `system-ui` stack |
@@ -380,7 +380,7 @@ class LandingController < ActionController::Base
   def show
     @android_download_url = ENV.fetch(
       "LANDING_ANDROID_DOWNLOAD_URL",
-      "https://github.com/rafael-pissardo/wakupcall-android/releases/latest"
+      "https://github.com/rafael-pissardo/wakupcall-android/releases/latest/download/wakupcall.apk"
     )
     @canonical_url = landing_canonical_url
   end
@@ -575,7 +575,7 @@ Nenhuma — controller apenas injeta URLs de ENV.
 
 | ENV | Default | Uso |
 |-----|---------|-----|
-| `LANDING_ANDROID_DOWNLOAD_URL` | `https://github.com/rafael-pissardo/wakupcall-android/releases/latest` | Href do CTA |
+| `LANDING_ANDROID_DOWNLOAD_URL` | `https://github.com/rafael-pissardo/wakupcall-android/releases/latest/download/wakupcall.apk` | Href do CTA |
 | `INVITE_LINK_BASE_URL` | — | Canonical + OG image URL |
 | `MAILER_DEFAULT_HOST` | `localhost:3000` | Fallback canonical em dev |
 
@@ -583,7 +583,7 @@ Adicionar em `.env.example`:
 
 ```bash
 # Public landing page
-LANDING_ANDROID_DOWNLOAD_URL=https://github.com/rafael-pissardo/wakupcall-android/releases/latest
+LANDING_ANDROID_DOWNLOAD_URL=https://github.com/rafael-pissardo/wakupcall-android/releases/latest/download/wakupcall.apk
 ```
 
 ## 11. Permissions and Platform Behavior

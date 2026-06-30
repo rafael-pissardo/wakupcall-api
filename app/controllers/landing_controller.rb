@@ -3,7 +3,7 @@
 class LandingController < ActionController::Base
   layout "landing"
 
-  DEFAULT_ANDROID_DOWNLOAD_URL = "https://github.com/rafael-pissardo/wakupcall-android/releases/latest"
+  DEFAULT_ANDROID_DOWNLOAD_URL = "https://github.com/rafael-pissardo/wakupcall-android/releases/latest/download/wakupcall.apk"
 
   def show
     @android_download_url = ENV.fetch("LANDING_ANDROID_DOWNLOAD_URL", DEFAULT_ANDROID_DOWNLOAD_URL)
