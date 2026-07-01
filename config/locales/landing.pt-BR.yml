@@ -132,8 +132,9 @@ pt-BR:
     use_cases:
       eyebrow: "Momentos reais"
       title: "Tem carinho que não cabe numa ligação"
-      subtitle: "Role a página: cada trecho conta uma história diferente."
-      scroll_hint: "Continue rolando"
+      subtitle: "Toque nos passos ou deslize para ver cada história."
+      prev_story: "História anterior"
+      next_story: "Próxima história"
       stories_aria: "Histórias"
       stories:
         - mood: "Antes da prova"

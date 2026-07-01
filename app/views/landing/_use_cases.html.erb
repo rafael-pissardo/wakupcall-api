@@ -1,69 +1,74 @@
 <% stories = landing_data("landing.use_cases.stories") %>
 
-<section
-  class="use-cases section"
-  id="casos-de-uso"
-  data-reveal
-  style="--slide-count: <%= stories.size %>;"
->
-  <div class="use-cases__scroll-track" data-stories-scroll-track>
-    <div class="use-cases__sticky">
-      <div class="landing-container use-cases__container">
-        <header class="use-cases__header">
-          <p class="section__eyebrow"><%= t('landing.use_cases.eyebrow') %></p>
-          <h2 class="section__title"><%= t('landing.use_cases.title') %></h2>
-          <p class="section__subtitle use-cases__subtitle"><%= t('landing.use_cases.subtitle') %></p>
-        </header>
+<section class="use-cases section" id="casos-de-uso" data-reveal>
+  <div class="landing-container use-cases__container">
+    <header class="use-cases__header">
+      <p class="section__eyebrow"><%= t('landing.use_cases.eyebrow') %></p>
+      <h2 class="section__title"><%= t('landing.use_cases.title') %></h2>
+      <p class="section__subtitle use-cases__subtitle"><%= t('landing.use_cases.subtitle') %></p>
+    </header>
 
-        <div class="stories-carousel" data-stories-carousel data-story-count="<%= stories.size %>">
-          <div class="stories-carousel__viewport">
-            <ul class="stories-carousel__strip" data-stories-strip>
-              <% stories.each_with_index do |story, index| %>
-                <li
-                  class="stories-carousel__slide<%= index.zero? ? " is-active" : "" %>"
-                  data-story-slide="<%= index %>"
-                  data-story-mood="<%= story[:mood] %>"
-                >
-                  <article class="story-card">
-                    <span class="story-card__num"><%= (index + 1).to_s.rjust(2, "0") %></span>
-                    <div class="story-card__content">
-                      <blockquote class="story-card__quote"><%= story[:quote] %></blockquote>
-                      <p class="story-card__body"><%= story[:body] %></p>
-                    </div>
-                  </article>
-                </li>
-              <% end %>
-            </ul>
-          </div>
+    <div class="stories-carousel" data-stories-carousel data-story-count="<%= stories.size %>">
+      <div class="stories-carousel__viewport">
+        <button
+          type="button"
+          class="stories-carousel__nav stories-carousel__nav--prev"
+          data-stories-prev
+          aria-label="<%= t('landing.use_cases.prev_story') %>"
+          disabled
+        >
+          ‹
+        </button>
 
-          <div class="stories-carousel__meta">
-            <p class="stories-carousel__hint" data-stories-hint>
-              <span class="stories-carousel__hint-icon" aria-hidden="true">↓</span>
-              <%= t('landing.use_cases.scroll_hint') %>
-            </p>
+        <ul class="stories-carousel__strip" data-stories-strip>
+          <% stories.each_with_index do |story, index| %>
+            <li
+              class="stories-carousel__slide<%= index.zero? ? " is-active" : "" %>"
+              data-story-slide="<%= index %>"
+              data-story-mood="<%= story[:mood] %>"
+            >
+              <article class="story-card">
+                <span class="story-card__num"><%= (index + 1).to_s.rjust(2, "0") %></span>
+                <div class="story-card__content">
+                  <blockquote class="story-card__quote"><%= story[:quote] %></blockquote>
+                  <p class="story-card__body"><%= story[:body] %></p>
+                </div>
+              </article>
+            </li>
+          <% end %>
+        </ul>
 
-            <p class="stories-carousel__hook" data-stories-hook><%= stories.first[:mood] %></p>
+        <button
+          type="button"
+          class="stories-carousel__nav stories-carousel__nav--next"
+          data-stories-next
+          aria-label="<%= t('landing.use_cases.next_story') %>"
+        >
+          ›
+        </button>
+      </div>
 
-            <div class="stories-carousel__progress" aria-hidden="true">
-              <span class="stories-carousel__progress-fill" data-stories-progress style="width: <%= (100.0 / stories.size).round(2) %>%"></span>
-            </div>
+      <div class="stories-carousel__meta">
+        <p class="stories-carousel__hook" data-stories-hook><%= stories.first[:mood] %></p>
 
-            <div class="stories-carousel__steps" role="tablist" aria-label="<%= t('landing.use_cases.stories_aria') %>">
-              <% stories.each_with_index do |story, index| %>
-                <button
-                  type="button"
-                  class="stories-carousel__step<%= index.zero? ? " is-active" : "" %>"
-                  role="tab"
-                  aria-selected="<%= index.zero? %>"
-                  aria-label="<%= story[:mood] %>"
-                  data-stories-step="<%= index %>"
-                >
-                  <span class="stories-carousel__step-index"><%= (index + 1).to_s.rjust(2, "0") %></span>
-                  <span class="stories-carousel__step-label"><%= story[:short] %></span>
-                </button>
-              <% end %>
-            </div>
-          </div>
+        <div class="stories-carousel__progress" aria-hidden="true">
+          <span class="stories-carousel__progress-fill" data-stories-progress style="width: <%= (100.0 / stories.size).round(2) %>%"></span>
+        </div>
+
+        <div class="stories-carousel__steps" role="tablist" aria-label="<%= t('landing.use_cases.stories_aria') %>">
+          <% stories.each_with_index do |story, index| %>
+            <button
+              type="button"
+              class="stories-carousel__step<%= index.zero? ? " is-active" : "" %>"
+              role="tab"
+              aria-selected="<%= index.zero? %>"
+              aria-label="<%= story[:mood] %>"
+              data-stories-step="<%= index %>"
+            >
+              <span class="stories-carousel__step-index"><%= (index + 1).to_s.rjust(2, "0") %></span>
+              <span class="stories-carousel__step-label"><%= story[:short] %></span>
+            </button>
+          <% end %>
         </div>
       </div>
     </div>

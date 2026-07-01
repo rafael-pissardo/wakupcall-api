@@ -122,7 +122,7 @@ RSpec.describe "Landing page", type: :request do
       expect(response.body).to include("Tem carinho que não cabe numa ligação")
       expect(response.body).to include("Vai lá. Você se preparou.")
       expect(response.body).to include("data-stories-carousel")
-      expect(response.body).to include("data-stories-scroll-track")
+      expect(response.body).to include("data-stories-prev")
     end
 
     it "does not break invite landing" do

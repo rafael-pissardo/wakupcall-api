@@ -132,8 +132,9 @@ es:
     use_cases:
       eyebrow: "Momentos reales"
       title: "Hay cariño que no cabe en una llamada"
-      subtitle: "Desliza la página: cada tramo cuenta una historia distinta."
-      scroll_hint: "Sigue desplazándote"
+      subtitle: "Toca los pasos o desliza para ver cada historia."
+      prev_story: "Historia anterior"
+      next_story: "Siguiente historia"
       stories_aria: "Historias"
       stories:
         - mood: "Antes del examen"

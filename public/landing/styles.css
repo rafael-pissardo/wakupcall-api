@@ -838,8 +838,7 @@ a {
 .phone-scroll__nav--prev { left: -52px; }
 .phone-scroll__nav--next { right: -52px; }
 
-.showcase--static .phone-scroll__hint,
-.use-cases--static .stories-carousel__hint {
+.showcase--static .phone-scroll__hint {
   display: none;
 }
 
@@ -863,17 +862,8 @@ a {
   .phone-scroll__nav--prev { left: 4px; }
   .phone-scroll__nav--next { right: 4px; }
 
-  .phone-scroll__viewport,
-  .stories-carousel__viewport {
+  .phone-scroll__viewport {
     touch-action: pan-y pinch-zoom;
-  }
-
-  .use-cases__sticky {
-    padding: 32px 0 48px;
-  }
-
-  .use-cases__header {
-    margin-bottom: 20px;
   }
 }
 
@@ -1513,32 +1503,9 @@ a {
 
 /* Use cases — emotional stories carousel */
 .use-cases.section {
-  padding: 0;
-}
-
-.use-cases__scroll-track {
-  height: calc(var(--slide-count) * 45vh);
-}
-
-.use-cases__sticky {
-  position: sticky;
-  top: var(--header-height);
-  min-height: calc(100vh - var(--header-height));
-  display: flex;
-  align-items: center;
-  padding: 40px 0 56px;
+  padding: 64px 0;
   background:
     radial-gradient(ellipse 90% 55% at 50% 0%, rgba(107, 127, 215, 0.08) 0%, transparent 70%);
-}
-
-.use-cases--static .use-cases__scroll-track {
-  height: auto;
-}
-
-.use-cases--static .use-cases__sticky {
-  position: static;
-  min-height: 0;
-  padding: 64px 0;
 }
 
 .use-cases__container {
@@ -1559,22 +1526,59 @@ a {
 }
 
 .stories-carousel__viewport {
-  overflow: hidden;
+  position: relative;
+  padding: 0 48px;
+  touch-action: pan-y pinch-zoom;
 }
 
 .stories-carousel__strip {
-  display: flex;
-  width: max-content;
   margin: 0;
   padding: 0;
   list-style: none;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
 }
 
 .stories-carousel__slide {
-  flex: 0 0 auto;
-  box-sizing: border-box;
+  display: none;
+}
+
+.stories-carousel__slide.is-active {
+  display: block;
+}
+
+.stories-carousel__nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(107, 127, 215, 0.4);
+  background: rgba(15, 17, 23, 0.88);
+  color: var(--wakup-on-bg);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, opacity 0.2s;
+}
+
+.stories-carousel__nav:hover:not(:disabled) {
+  border-color: var(--wakup-primary);
+  background: rgba(107, 127, 215, 0.2);
+}
+
+.stories-carousel__nav:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+.stories-carousel__nav--prev { left: 0; }
+.stories-carousel__nav--next { right: 0; }
+
+@media (max-width: 959px) {
+  .stories-carousel__viewport {
+    padding: 0 44px;
+  }
 }
 
 .story-card {
@@ -1582,20 +1586,9 @@ a {
   grid-template-columns: 52px 1fr;
   gap: 20px;
   align-items: start;
-  min-height: 200px;
   padding: 28px 28px 28px 24px;
   border-radius: 20px;
-  border: 1px solid rgba(92, 99, 112, 0.35);
-  background: rgba(26, 29, 38, 0.72);
-  transition: border-color 0.3s, background 0.3s, box-shadow 0.3s, opacity 0.3s;
-}
-
-.stories-carousel__slide:not(.is-active) .story-card {
-  opacity: 0.55;
-}
-
-.stories-carousel__slide.is-active .story-card {
-  border-color: rgba(107, 127, 215, 0.45);
+  border: 1px solid rgba(107, 127, 215, 0.45);
   background: rgba(26, 29, 38, 0.92);
   box-shadow: 0 20px 56px rgba(0, 0, 0, 0.32);
 }
@@ -1610,12 +1603,6 @@ a {
   font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: var(--wakup-on-variant);
-  background: rgba(92, 99, 112, 0.2);
-  transition: color 0.3s, background 0.3s;
-}
-
-.stories-carousel__slide.is-active .story-card__num {
   color: var(--wakup-on-bg);
   background: rgba(107, 127, 215, 0.22);
 }
@@ -1647,30 +1634,6 @@ a {
   margin-top: 20px;
   text-align: center;
   padding: 0 4px;
-}
-
-.stories-carousel__hint {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin: 0 0 14px;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  color: var(--wakup-on-variant);
-  transition: opacity 0.3s;
-}
-
-.stories-carousel__hint.is-hidden {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.stories-carousel__hint-icon {
-  display: inline-block;
-  color: var(--wakup-primary);
-  animation: scroll-hint-bounce 1.6s ease-in-out infinite;
 }
 
 .stories-carousel__hook {
@@ -1747,16 +1710,8 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stories-carousel__strip {
-    transition: none !important;
-  }
-
-  .stories-carousel__hint-icon {
-    animation: none;
-  }
-
-  .stories-carousel__slide:not(.is-active) .story-card {
-    opacity: 1;
+  .stories-carousel__step.is-active {
+    transform: none;
   }
 }
 
