@@ -16,7 +16,9 @@
   if (!viewport || !strip || slides.length === 0) return;
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const scrollMode = !reducedMotion;
+  const scrollMode =
+    !reducedMotion &&
+    window.matchMedia("(pointer: fine) and (min-width: 960px)").matches;
 
   let index = 0;
   let ticking = false;
@@ -134,6 +136,10 @@
     section.classList.add("use-cases--static");
   }
 
+  function stepBy(delta) {
+    scrollToSlide(index + delta);
+  }
+
   steps.forEach((step) => {
     step.addEventListener("click", () => scrollToSlide(Number(step.dataset.storiesStep)));
   });
@@ -141,6 +147,29 @@
   if (reducedMotion) {
     strip.style.transition = "none";
   }
+
+  let touchStartX = 0;
+  let touchStartY = 0;
+
+  viewport.addEventListener(
+    "touchstart",
+    (event) => {
+      touchStartX = event.touches[0].clientX;
+      touchStartY = event.touches[0].clientY;
+    },
+    { passive: true }
+  );
+
+  viewport.addEventListener(
+    "touchend",
+    (event) => {
+      const dx = event.changedTouches[0].clientX - touchStartX;
+      const dy = event.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
+      stepBy(dx < 0 ? 1 : -1);
+    },
+    { passive: true }
+  );
 
   syncLayout();
   setActive(0, { force: true });

@@ -17,7 +17,9 @@
   if (!strip || panels.length === 0) return;
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const scrollMode = !reducedMotion;
+  const scrollMode =
+    !reducedMotion &&
+    window.matchMedia("(pointer: fine) and (min-width: 960px)").matches;
 
   let index = 0;
   let ticking = false;
@@ -149,6 +151,30 @@
       }
     });
   });
+
+  const viewport = root.querySelector(".phone-scroll__viewport");
+  let touchStartX = 0;
+  let touchStartY = 0;
+
+  viewport?.addEventListener(
+    "touchstart",
+    (event) => {
+      touchStartX = event.touches[0].clientX;
+      touchStartY = event.touches[0].clientY;
+    },
+    { passive: true }
+  );
+
+  viewport?.addEventListener(
+    "touchend",
+    (event) => {
+      const dx = event.changedTouches[0].clientX - touchStartX;
+      const dy = event.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
+      stepBy(dx < 0 ? 1 : -1);
+    },
+    { passive: true }
+  );
 
   setActive(0);
   if (scrollMode) updateFromGlobalScroll();
