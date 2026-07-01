@@ -54,6 +54,7 @@ RSpec.describe "Landing page", type: :request do
     end
 
     it "resolves the latest GitHub APK asset when env override is absent" do
+      allow(Landing::AndroidApkStorage).to receive(:configured?).and_return(false)
       stub_request(:get, "https://api.github.com/repos/rafael-pissardo/wakupcall-android/releases/latest")
         .to_return(
           status: 200,
