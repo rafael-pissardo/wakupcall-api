@@ -5,14 +5,14 @@ class LandingController < ActionController::Base
 
   layout "landing"
 
-  DEFAULT_ANDROID_DOWNLOAD_URL = "https://github.com/rafael-pissardo/wakupcall-android/releases/latest/download/wakupcall.apk"
+  ANDROID_APK_DOWNLOAD_PATH = "/download/android"
   LANDING_LOCALES = %w[ pt-BR es ].freeze
 
   before_action :set_landing_locale
 
   def show
     @android_download_url = ENV.fetch("LANDING_ANDROID_DOWNLOAD_URL") {
-      Landing::AndroidDownloadUrlResolver.call
+      landing_android_download_url
     }
     @canonical_url = landing_canonical_url
     @alternate_urls = landing_alternate_urls
@@ -40,5 +40,13 @@ class LandingController < ActionController::Base
 
   def landing_base_url
     ENV.fetch("INVITE_LINK_BASE_URL", request.base_url).chomp("/")
+  end
+
+  def landing_android_download_url
+    if Landing::AndroidApkStorage.configured?
+      "#{landing_base_url}#{ANDROID_APK_DOWNLOAD_PATH}"
+    else
+      Landing::AndroidDownloadUrlResolver.call
+    end
   end
 end

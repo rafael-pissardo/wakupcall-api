@@ -30,6 +30,14 @@ RSpec.describe "Landing page", type: :request do
       expect(response.body).to include("Baixar grátis")
     end
 
+    it "points download CTA to the API endpoint when object storage is configured" do
+      allow(Landing::AndroidApkStorage).to receive(:configured?).and_return(true)
+
+      get root_path
+
+      expect(response.body).to include('href="http://www.example.com/download/android"')
+    end
+
     it "uses the configured download URL" do
       original = ENV.fetch("LANDING_ANDROID_DOWNLOAD_URL", nil)
       ENV["LANDING_ANDROID_DOWNLOAD_URL"] = "https://example.com/app.apk"

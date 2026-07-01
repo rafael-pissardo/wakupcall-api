@@ -209,7 +209,7 @@ pt-BR:
         - question: "Preciso pagar alguma coisa?"
           answer: "Não. Beta aberto para Android, grátis, sem assinatura escondida, sem cartão."
         - question: "Como instalo no celular?"
-          answer_html: "Toque em <strong>Baixar grátis · Android</strong> aqui em cima. O download começa na hora: APK assinado, hospedado no GitHub Releases."
+          answer_html: "Toque em <strong>Baixar grátis · Android</strong> aqui em cima. O download começa na hora: APK assinado, servido pelo WakupCall."
         - question: "Tem versão para iPhone?"
           answer: "Ainda não, por enquanto só Android. iPhone está no nosso radar (veja a seção Em breve)."
     cta:

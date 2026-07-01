@@ -5,6 +5,7 @@ Rails.application.routes.draw do
   get "es", to: "landing#show", defaults: { locale: "es" }, as: :landing_es
 
   get "up" => "rails/health#show", as: :rails_health_check
+  get "download/android", to: "downloads#android", as: :android_apk_download
   get "invite/:id", to: "invites#show", as: :invite_landing
 
   namespace :api do
