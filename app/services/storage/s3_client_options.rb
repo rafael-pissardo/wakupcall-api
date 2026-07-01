@@ -29,10 +29,16 @@ module Storage
       endpoint = ENV["AWS_ENDPOINT_URL"].presence || ENV["AWS_ENDPOINT"].presence
       if endpoint
         options[:endpoint] = endpoint
-        options[:force_path_style] = ENV.fetch("AWS_S3_URL_STYLE", "virtual") == "path"
+        options[:force_path_style] = path_style_addressing?(endpoint)
       end
 
       options
+    end
+
+    def path_style_addressing?(endpoint)
+      return ENV.fetch("AWS_S3_URL_STYLE", "path") == "path" if ENV["AWS_S3_URL_STYLE"].present?
+
+      endpoint.include?("storageapi.dev") || endpoint.include?("railway.app")
     end
   end
 end
