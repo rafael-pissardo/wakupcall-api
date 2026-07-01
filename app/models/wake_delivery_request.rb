@@ -1,7 +1,14 @@
 # frozen_string_literal: true
 
 class WakeDeliveryRequest < ApplicationRecord
-  enum :status, { pending: 0, accepted: 1, declined: 2, expired: 3, delivered: 4, cancelled: 5 }
+  enum :status, {
+    pending: "pending",
+    accepted: "accepted",
+    declined: "declined",
+    expired: "expired",
+    delivered: "delivered",
+    cancelled: "cancelled"
+  }
 
   belongs_to :sender, class_name: "User", inverse_of: :sent_wake_delivery_requests
   belongs_to :recipient, class_name: "User", inverse_of: :received_wake_delivery_requests

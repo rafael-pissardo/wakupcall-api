@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2) do
+ActiveRecord::Schema[8.1].define(version: 4) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -224,7 +224,7 @@ ActiveRecord::Schema[8.1].define(version: 2) do
     t.datetime "reveal_audio_at"
     t.datetime "scheduled_at", null: false
     t.uuid "sender_id", null: false
-    t.integer "status", default: 0, null: false
+    t.string "status", default: "pending", null: false
     t.string "timezone", default: "UTC", null: false
     t.datetime "updated_at", null: false
     t.uuid "wake_message_id", null: false

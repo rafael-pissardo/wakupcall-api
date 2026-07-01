@@ -158,7 +158,7 @@ class CreateWakupcallSchema < ActiveRecord::Migration[8.0]
       t.references :recipient_alarm, foreign_key: { to_table: :alarms }, type: :uuid, index: true
       t.datetime :scheduled_at, null: false
       t.string :timezone, null: false, default: "UTC"
-      t.integer :status, null: false, default: 0
+      t.string :status, null: false, default: "pending"
       t.datetime :reveal_audio_at
       t.timestamps
     end
